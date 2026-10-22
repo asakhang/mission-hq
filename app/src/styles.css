@@ -1,0 +1,78 @@
+/* Mission HQ: dark purple storm. The vortex is a placeholder for M2's illustrated scenes. */
+:root {
+  --bg: #0b0614;
+  --bg-2: #1a0f2e;
+  --card: rgba(30, 18, 52, 0.78);
+  --line: rgba(170, 130, 255, 0.22);
+  --text: #ece6ff;
+  --muted: #a99cc8;
+  --accent: #a77bff;
+  --accent-2: #6b3fd6;
+  --ok: #7ee2b8;
+  --bad: #ff8a9a;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); }
+
+.storm {
+  position: relative; min-height: 100dvh; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(107, 63, 214, 0.45), transparent 55%),
+    radial-gradient(ellipse at 20% 90%, rgba(60, 20, 110, 0.5), transparent 60%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+}
+.vortex {
+  position: absolute; left: 50%; top: 14vh; width: 140vmin; height: 140vmin; margin-left: -70vmin; margin-top: -70vmin;
+  border-radius: 50%; pointer-events: none; opacity: 0.55;
+  background: conic-gradient(from 0deg, transparent 0 8%, rgba(167, 123, 255, 0.35) 12%, transparent 22%,
+    rgba(80, 30, 160, 0.4) 34%, transparent 46%, rgba(167, 123, 255, 0.28) 60%, transparent 72%,
+    rgba(40, 10, 90, 0.5) 84%, transparent 96%);
+  mask: radial-gradient(circle, transparent 6%, #000 18%, #000 40%, transparent 70%);
+  animation: spin 28s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vortex { animation: none; } }
+
+main { position: relative; max-width: 640px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
+h1 { font-size: 1.9rem; letter-spacing: 0.02em; margin: 0.4em 0; text-shadow: 0 0 24px rgba(167, 123, 255, 0.6); }
+h2 { font-size: 1.05rem; margin: 0 0 0.35em; }
+p { margin: 0.3em 0; line-height: 1.45; }
+a { color: var(--accent); }
+code { background: rgba(255, 255, 255, 0.08); padding: 0 4px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.82rem; }
+.error { color: var(--bad); }
+.ok { color: var(--ok); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+button {
+  font: inherit; font-weight: 600; color: #fff; cursor: pointer;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  border: 0; border-radius: 12px; padding: 12px 18px; min-height: 44px;
+}
+button:disabled { opacity: 0.55; cursor: default; }
+button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+input {
+  font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 44px; width: 100%;
+}
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.lock { display: flex; flex-direction: column; justify-content: center; min-height: 100dvh; text-align: center; }
+.lock h1 { font-size: 2.4rem; }
+.lock form { display: flex; flex-direction: column; gap: 10px; margin: 18px auto 8px; width: 100%; max-width: 320px; }
+.steps { text-align: left; max-width: 360px; margin: 12px auto; padding-left: 1.2em; line-height: 1.6; }
+
+.home header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0;
+  backdrop-filter: blur(6px);
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.tiles .card { margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+footer { text-align: center; margin-top: 24px; }

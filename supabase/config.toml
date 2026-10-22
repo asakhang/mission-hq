@@ -1,0 +1,7 @@
+# Supabase CLI settings for Mission HQ's part of the shared project sldfjyrpopypzbmhvbkq.
+# Deploy: supabase functions deploy hq-push --project-ref sldfjyrpopypzbmhvbkq
+project_id = "sldfjyrpopypzbmhvbkq"
+
+# The app authenticates with its own passcode header (x-passcode), not a Supabase login.
+[functions.hq-push]
+verify_jwt = false
