@@ -1,7 +1,7 @@
 # Mission HQ: design
 
 Mission HQ is Asa's one phone app for all his life projects (The Watcher, Housing, NDT career, Geometry Dash stream
-tracker, clip bot, and whatever comes next). It is a PWA: a website that installs like an app, served from
+tracker, clip bot, Instagram saves sorter, and whatever comes next). It is a PWA: a website that installs like an app, served from
 GitHub Pages at https://asakhang.github.io/mission-hq/.
 
 The full original plan (22 Oct 2026) is in `C:\Users\Santa\Mission\hq\PLAN.md`. This file is the living version.
@@ -58,7 +58,7 @@ agents (server / cloud Claude / PC workers) --x-agent-token--> hq-agent (M1)
 All report to `hq-agent` with their own scoped token, so the app looks the same whatever runs underneath:
 1. **Server agents** (pg_cron + edge function + Haiku via OpenRouter): inbox intake, listings, GD snapshots, job feeds, health.
 2. **Cloud Claude tasks** (heavy research, CV drafts, weekly reviews), fired by the manager.
-3. **PC workers** (Python on Windows, `workers/`): the clip bot and anything that needs the PC. They sleep when it is off.
+3. **PC workers** (Python on Windows, `workers/`): the clip bot, the Instagram saves sorter (`workers/ig-saves/`) and anything that needs the PC. They sleep when it is off.
 
 ## Rules built into the code
 - **Outward actions** (Asa, 22 Oct 2026):

@@ -25,6 +25,19 @@ never risks Kamernet Live.
 - [ ] Asa: turn on notifications, press "Send test push", it arrives and opens the app
 - [ ] Lighthouse confirms installable
 
+## Side project: Instagram saves sorter (`workers/ig-saves/`)
+Started 1 Dec 2026. Sorts Asa's 3,500 saved posts into Finance / Productivity / Memes / Anime / Sports / Other / Review collections.
+Keyword rules first, then Asa's account labels, then Haiku only for what's left. Asa approves before anything is
+filed. Data stays on the PC.
+- [x] Collect saves from Instagram (read only)
+- [x] Keyword rules + `sort.py`
+- [x] Account labels (54 repeat accounts), same-account copying, unfiled rule
+- [x] Haiku pass on unclear posts (131)
+- [ ] Asa checks the 91 Finance + Productivity posts
+- [ ] File posts into collections in slow batches (after Asa approves)
+- [ ] Vet a money-tips account's methods (separate worker: `workers/method-check/`)
+- [ ] HQ room once M1 exists: Review pile as answer buttons
+
 ## Later, not yet scheduled
 - Supabase access token as a GitHub secret, so CI deploys migrations and functions after merge.
 - GitHub Issues + a Project board with one milestone per phase.
