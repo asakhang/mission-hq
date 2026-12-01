@@ -7,3 +7,6 @@ playwright-report/
 *.local
 .DS_Store
 supabase/.temp/
+
+# Personal data for workers/ig-saves (repo is public)
+workers/ig-saves/data/
