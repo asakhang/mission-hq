@@ -1,7 +1,7 @@
 # Mission HQ: design
 
 Mission HQ is Asa's one phone app for all his life projects (The Watcher, Housing, NDT career, Geometry Dash stream
-tracker, clip bot, and whatever comes next). It is a PWA: a website that installs like an app, served from
+tracker, clip bot, POV Playbook, and whatever comes next). It is a PWA: a website that installs like an app, served from
 GitHub Pages at https://asakhang.github.io/mission-hq/.
 
 The full original plan (22 Oct 2026) is in `C:\Users\Santa\Mission\hq\PLAN.md`. This file is the living version.
@@ -10,7 +10,9 @@ The full original plan (22 Oct 2026) is in `C:\Users\Santa\Mission\hq\PLAN.md`. 
 1. **Using a project happens in the app.** Everything Asa needs for a project's purpose (questions with answer
    buttons, approvals, drafts, setup steps, alerts, whether the automation works) lives in HQ, not in a chat.
 2. **Building or changing the app happens only in a Claude chat.** The app has no "build this" box and no builder
-   agent. A "Tell Claude" request that is really a change to the app is answered with `needs_chat`.
+   agent. A "Tell Claude" request that is really a change to the app is answered with `needs_chat`. This is about
+   an app changing itself: later, HQ may take an idea for another project and hand it to a Claude chat that builds
+   it (Asa, 15 Dec 2026; `ROADMAP.md`, Later).
 
 ## Shape of the app
 - **Home:** the manager ("Mission") plus one scene tile per project with a small "needs you" badge.
