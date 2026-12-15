@@ -26,5 +26,14 @@ never risks Kamernet Live.
 - [ ] Lighthouse confirms installable
 
 ## Later, not yet scheduled
+- **Mission HQ knows every project, POV Playbook included** (Asa, 15 Dec 2026: "eventually I do want Mission HQ to
+  ... encompass everything. So if I talk to Mission HQ about any one of my projects, it would know what it's talking
+  about and then go from there. And then it'll just work in the POV playbook thing, but under Mission HQ ... one day I
+  can be like, how much money did everything make today? ... the idea is that it has access to all of those.").
+  Far future. Needs: a list of projects in HQ (folder, repo, where its rules and roadmap are, where its money is read
+  from); a chat started in Mission HQ that opens build chats in each project's own folder, so that project's rules
+  apply; each project reporting its earnings to HQ. Open, to decide when it's built: today's rule says the app never
+  starts development work ("The app never gets a builder agent", `CLAUDE.md`), so "talk to Mission HQ" means a chat
+  in the Mission HQ folder, and the app answers questions like the money one.
 - Supabase access token as a GitHub secret, so CI deploys migrations and functions after merge.
 - GitHub Issues + a Project board with one milestone per phase.
