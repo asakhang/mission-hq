@@ -1,8 +1,11 @@
 name: CI
+# A change to notes only (docs and .md files) runs no checks (DEV-17).
 on:
   pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
 
 jobs:
   app:
