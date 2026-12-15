@@ -1,5 +1,7 @@
 # Mission HQ: rules for Claude
 
+**How we build, in every project:** `docs/how-we-build.md` (the DEV rules), read by every chat through `~/.claude/CLAUDE.md`. Below is only what is Mission HQ's own; here Asa approves the merge (DEV-22).
+
 Read `docs/DESIGN.md` first. The Mission coordinator's own rules are in `C:\Users\Santa\Mission\CLAUDE.md`;
 the original plan is `C:\Users\Santa\Mission\hq\PLAN.md`.
 
