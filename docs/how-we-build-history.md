@@ -19,6 +19,7 @@ The rules grew inside POV Playbook (`docs/rules/work.md`, WORK-1 to WORK-19) and
 - **DEV-19** 15 Dec. [Asa: "if we start working on that now instead of waiting for the robot, would that mess anything up?"] Only the merge waits for checks.
 - **DEV-20** 15 Dec: Cloudflare's "preview deployed" comments woke a POV build chat, and through it the planning chat, about six times for nothing.
 - **DEV-22** POV WORK-3, WORK-14; Mission HQ's own `CLAUDE.md` (Asa approves the merge there).
+- **DEV-17, 15 Dec, later: notes run nothing** [Asa, on Mission HQ #4, a notes-only pull request whose app and server checks ran twice: "But obviously, if there's nothing to check, then why the fuck would you check anything? Like, see, this is common sense stuff that we're missing here"]. POV already skipped them (its `ci.yml`); now every project does, and a notes change doesn't redeploy the site either. Replaces: nothing; DEV-17 said nothing about notes.
 - **DEV-23** 15 Dec: a changelog line written early clashed with `main` (POV #150), and a notes fix pushed onto a green pull request (POV #147) re-ran every check.
 - **DEV-24** 11 to 15 Dec, POV: nothing deployed by itself, and a merge left `main`'s server check red until Asa tapped Approve.
 - **DEV-25** POV WORK-4, WORK-7.

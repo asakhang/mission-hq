@@ -25,7 +25,7 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 
 ## Checking without waste
 - **DEV-16** Do the cheapest check that answers the question: text first; a screenshot when the look is what's being judged, or when text can't tell.
-- **DEV-17** GitHub runs the heavy checks. A chat runs only the tests for what it changed, once, and reads the summary and the failures. Never end-to-end suites locally, never re-running what passed, never re-reading what it has read.
+- **DEV-17** GitHub runs the heavy checks. A chat runs only the tests for what it changed, once, and reads the summary and the failures. Never end-to-end suites locally, never re-running what passed, never re-reading what it has read. A change to notes only runs no checks and deploys nothing.
 - **DEV-18** One walkthrough at the end of a piece, covering what it built and the parts of the app it touched (not the whole app), used like its real user would, at the sizes the project names.
 - **DEV-19** Nobody waits idle for checks: the next work starts, only the merge waits. The planning chat watches a run with one background watch that wakes it when the run ends, never by polling, then gives the go.
 - **DEV-20** Bots that comment on pull requests (deploy previews) are switched off where possible: each comment wakes a chat for nothing.
