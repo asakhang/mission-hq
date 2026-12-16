@@ -1,11 +1,7 @@
 # Mission HQ: design
 
 Mission HQ is Asa's one phone app for all his life projects (The Watcher, Housing, NDT career, Geometry Dash stream
-<<<<<<< HEAD
-tracker, clip bot, Instagram saves sorter, and whatever comes next). It is a PWA: a website that installs like an app, served from
-=======
-tracker, clip bot, POV Playbook, and whatever comes next). It is a PWA: a website that installs like an app, served from
->>>>>>> origin/main
+tracker, clip bot, POV Playbook, Instagram saves sorter, and whatever comes next). It is a PWA: a website that installs like an app, served from
 GitHub Pages at https://asakhang.github.io/mission-hq/.
 
 The full original plan (22 Oct 2026) is in `C:\Users\Santa\Mission\hq\PLAN.md`. This file is the living version.
