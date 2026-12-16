@@ -39,5 +39,18 @@ filed. Data stays on the PC.
 - [ ] HQ room once M1 exists: Review pile as answer buttons
 
 ## Later, not yet scheduled
+- **Mission HQ knows every project, POV Playbook included** (Asa, 15 Dec 2026: "eventually I do want Mission HQ to
+  ... encompass everything. So if I talk to Mission HQ about any one of my projects, it would know what it's talking
+  about and then go from there. And then it'll just work in the POV playbook thing, but under Mission HQ ... one day I
+  can be like, how much money did everything make today? ... the idea is that it has access to all of those.").
+  Far future. Needs: a list of projects in HQ (folder, repo, where its rules and roadmap are, where its money is read
+  from); a chat started in Mission HQ that opens build chats in each project's own folder, so that project's rules
+  apply; each project reporting its earnings to HQ. **The app may start work on other projects** (Asa, 15 Dec 2026,
+  on the rule "the app never gets a builder agent": "I think that means like POV playbook doesn't, the app doesn't
+  build itself ... But not the Mission HQ app. Because in the future, I do want to be able to just open Mission HQ and
+  be like, hey, I have an idea for this project ... and then just work from there. And maybe it would be tied to
+  Claude, the Claude chats to actually develop things."). So the rule is about an app changing itself; HQ may one day
+  take an idea for a project and hand it to a Claude chat that builds it. Replaces: Claude's reading of the same day
+  that the app never starts development work at all.
 - Supabase access token as a GitHub secret, so CI deploys migrations and functions after merge.
 - GitHub Issues + a Project board with one milestone per phase.

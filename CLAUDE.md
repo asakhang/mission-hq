@@ -1,12 +1,15 @@
 # Mission HQ: rules for Claude
 
+**How we build, in every project:** `docs/how-we-build.md` (the DEV rules), read by every chat through `~/.claude/CLAUDE.md`. Below is only what is Mission HQ's own; here Asa approves the merge (DEV-22).
+
 Read `docs/DESIGN.md` first. The Mission coordinator's own rules are in `C:\Users\Santa\Mission\CLAUDE.md`;
 the original plan is `C:\Users\Santa\Mission\hq\PLAN.md`.
 
 ## Who and how
 - Asa is not a professional developer and often works from his phone. Explain plainly, keep messages short.
   He can't see localhost on his phone: give him the live link (https://asakhang.github.io/mission-hq/) or a PR link.
-- **Development happens only in a Claude chat.** The app never gets a "build this" box or a builder agent.
+- **Development happens only in a Claude chat.** The app never gets a "build this" box or a builder agent
+  that changes the app itself. (Later, HQ may hand an idea for another project to a Claude chat: Asa, 15 Dec 2026.)
   Requests in the app that are really changes to the app are answered with `needs_chat`.
 - **Using a project happens in the app.** Anything Asa must do or see (questions, approvals, setup steps, health,
   alerts) belongs in HQ, not in a chat or a markdown file.
