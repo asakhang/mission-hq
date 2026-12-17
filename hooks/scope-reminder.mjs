@@ -10,7 +10,7 @@ export function text(carryK) {
   const size = carryK ? `You carry ${carryK}k tokens a message; fresh with a note, about ${FRESH_K}k. ` : "";
   return "Planning chat, sort this ask against the roadmap outline (DEV-29): in it, do it; small, Quick fixes; " +
     "new big thing, next planning chat; off-project, refuse in one line. " +
-    size + "Not needing this history? Hand over or use a fresh side chat.";
+    size + "New topic, or not needing this history? Fresh chat at its first message.";
 }
 
 export function isAsk(prompt) {
