@@ -3,7 +3,7 @@
 Every Claude chat in every one of Asa's projects reads this (see "Setting it up" at the bottom). A project's own `CLAUDE.md` and rules add to it; where a project says otherwise for itself, the project wins. One line per rule. Asa's words and the history: [`how-we-build-history.md`](how-we-build-history.md).
 
 ## Talking to Asa
-- **DEV-1** Asa isn't a developer and reads on his phone: short, plain English. Links, never localhost. Every message ends with the link, what to try, and what wasn't checked.
+- **DEV-1** Asa isn't a developer and reads on his phone: short, plain English. Links, never localhost. Every message ends with the link, what to try, and what wasn't checked. A command Claude gives Asa to type is tried on his PC first, never passed on unchecked from a report.
 - **DEV-2** One chat to talk to: the planning chat. He opens a build chat only when the planning chat links him there for something only he can do (an Approve tap, a sign-in); an answer he gives there reaches the planning chat in one line.
 - **DEV-3** A question to Asa is one decision, Claude's pick first, never several stacked.
 
@@ -15,11 +15,11 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 
 ## Chats and context
 - **DEV-8** Plan first, then build. A **planning chat** (Opus) takes one big thing, such as "the team plan". It starts by showing Asa an outline: the pieces in order and where it ends. His yes is its scope.
-- **DEV-9** The planning chat builds nothing itself. It opens a **build chat** (Sonnet, effort by size) per stage (a test, a piece, the switch-on after a merge, the walkthrough), each one fresh, and lets it go when it is done. The planning chat edits notes only. A small bug or tweak goes on the roadmap's **Quick fixes** list: the next build chat in that part of the app takes it along, or one build chat clears the list before the outline ends; one that can't wait gets a build chat at once. Build chats at work at the same time never touch the same files or a shared part; work that changes a shared part is done in one build chat.
+- **DEV-9** The planning chat builds nothing itself. It opens a **build chat** (Sonnet, effort by size) per stage (a test, a piece, the switch-on after a merge, the walkthrough), each one fresh, and lets it go when it is done. The planning chat edits notes only. A small bug or tweak goes on the roadmap's **Quick fixes** list: the next build chat in that part of the app takes it along, or one build chat clears the list before the outline ends; one that can't wait gets a build chat at once. Stages that need neither each other's results nor the same files run at the same time; the outline names which ones wait, and on what. Build chats at work at the same time never touch the same files or a shared part; work that changes a shared part is done in one build chat.
 - **DEV-10** A brief carries only what its stage needs: the rules, the files by name, the existing code to reuse by file and function (pointers from the code map and glossary, DEV-25, never pasted code), the standing facts (how to reach outside services, what only a person can do), the steps after the merge with how many Approve taps, and what done means. The build chat's last report ends with **Brief check**: not needed, missing, size.
 - **DEV-11** Build chats report in a few lines; detail goes in a note file the planning chat opens only when it must. So the planning chat stays small across many build chats.
 - **DEV-12** Only the planning chat that owns a build chat sends it messages. A go is sent only once it is final, never followed by a hold.
-- **DEV-13** Handover: when its outline is done, or it has grown long anyway, the planning chat writes a short hand-over note, detaches every chat it started (so their turns stop waking it), and goes quiet. The new planning chat starts every build chat after that. When Asa asks "what's next?" and the outline is done, the answer starts with the hand-over. Any chat that pauses to wait first pushes its work and writes where it stands in the roadmap on `main`.
+- **DEV-13** Handover: when its outline is done, or it has grown long anyway, the planning chat writes a short hand-over note, archives the build chats that are finished and detaches the ones still working (so their turns stop waking it), and goes quiet. It never waits to be asked: when a reminder says it has grown long, it asks itself whether now is a good moment, and if not, picks the earliest point that makes sense (a build chat has reported, a decision is logged) and hands over there for sure. Common sense, not a hard cut. The new planning chat starts every build chat after that. When Asa asks "what's next?" and the outline is done, the answer starts with the hand-over. Any chat that pauses to wait first pushes its work and writes where it stands in the roadmap on `main`.
 - **DEV-14** A job of many clicks on a website goes to a small helper that starts empty and reports back.
 - **DEV-15** Read only what the job needs: the area files, not all the rules; history only when a rule's wording matters; search big docs instead of reading them whole; never the changelog at the start.
 
@@ -27,7 +27,7 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 - **DEV-16** Do the cheapest check that answers the question: text first; a screenshot when the look is what's being judged, or when text can't tell.
 - **DEV-17** GitHub runs the heavy checks, and only those for what a change touched, before the merge and after it: never a full run. Which checks comes from a map of which checks run which code, kept current by every run; where it can't tell (a new file, no map yet), the code map's sections decide, and a change to a shared part runs every section that uses it. A chat runs only the tests for what it changed, once, and reads the summary and the failures. Never end-to-end suites locally, never re-running what passed, never re-reading what it has read. A change to notes only runs no checks and deploys nothing. No paid GitHub minutes: while the free ones are used up, the build chat runs the same checks on this PC once (end-to-end ones only for what changed, in the background, summary and failures only) and merges on that, and CI starts only by hand until the minutes return.
 - **DEV-18** One walkthrough at the end of a piece, covering what it built and the parts of the app it touched (not the whole app), used like its real user would, at every screen size the project is meant for (named in its rules) and no others. Anything that moves is checked while it moves.
-- **DEV-19** Nobody waits idle for checks: the next work starts, only the merge waits. The planning chat watches a run with one background watch that wakes it when the run ends, never by polling, then gives the go.
+- **DEV-19** Nobody waits idle, for checks or for another build chat: the next work starts, only the merge waits. Before Asa leaves, the planning chat starts everything that can run without him and tells him what waits, and on what. The planning chat watches a run with one background watch that wakes it when the run ends, never by polling, then gives the go.
 - **DEV-20** Bots that comment on pull requests (deploy previews) are switched off where possible: each comment wakes a chat for nothing.
 - **DEV-21** Done means done: it does what its rules say, has tests for them and for every bug found, the checks are green, the walkthrough is done and the docs are current. Say honestly what wasn't checked.
 
@@ -43,6 +43,18 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 ## Lean docs
 - **DEV-27** Rules one line each, split by area with an index; history kept apart. The roadmap keeps only what's live. A project's `CLAUDE.md` holds only that project's facts and points to its rules instead of repeating them.
 
+## Mistakes
+- **DEV-28** When Claude makes a mistake it corrects it, then at once finds why it happened (which rule, check or habit let it through) and proposes a patch to the rules or a check so it can't happen again: one decision, Claude's pick first.
+
 ## Setting it up on a computer
 1. Clone Mission HQ to `~/.claude/mission-hq` (`git clone https://github.com/asakhang/mission-hq.git`), kept on `main`; `git -C ~/.claude/mission-hq pull` brings changes.
 2. Make `~/.claude/CLAUDE.md` with the line `@~/.claude/mission-hq/docs/how-we-build.md`. Claude Code reads that file in every project on the computer.
+3. Switch on the hand-over reminder (DEV-13): add this to `~/.claude/settings.json` (merge into any existing `hooks`; use the full path to your home folder if `~` doesn't expand). It reminds a long chat once at 2 MB of transcript, then at 4 MB, 8 MB; and before a compaction.
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }] }]
+  }
+}
+```
