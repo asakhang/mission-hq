@@ -3,7 +3,7 @@
 Every Claude chat in every one of Asa's projects reads this (see "Setting it up" at the bottom). A project's own `CLAUDE.md` and rules add to it; where a project says otherwise for itself, the project wins. One line per rule. Asa's words and the history: [`how-we-build-history.md`](how-we-build-history.md).
 
 ## Talking to Asa
-- **DEV-1** Asa isn't a developer and reads on his phone: short, plain English. Links, never localhost. Every message ends with the link, what to try, and what wasn't checked.
+- **DEV-1** Asa isn't a developer and reads on his phone: short, plain English. Links, never localhost. Every message ends with the link, what to try, and what wasn't checked. A command Claude gives Asa to type is tried on his PC first, never passed on unchecked from a report.
 - **DEV-2** One chat to talk to: the planning chat. He opens a build chat only when the planning chat links him there for something only he can do (an Approve tap, a sign-in); an answer he gives there reaches the planning chat in one line.
 - **DEV-3** A question to Asa is one decision, Claude's pick first, never several stacked.
 
