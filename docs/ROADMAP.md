@@ -10,9 +10,14 @@ The next planning chat starts only when Asa says so: he has more questions for t
 **Waiting on Asa**
 - When Asa and a chat are going back and forth on an issue, the chat's history is needed. The side chat suggested: stay while discussing; once settled, log the decision and hand over. Not decided.
 
+- DEV-28 patch, Claude's pick yes: any job likely to cost over 1M tokens states the cost and model first and waits for Asa's yes. (The old planning chat started four Opus review helpers, about 8M tokens, without saying so; Asa stopped them: "wtf stop".)
+- The full-text review of the 41 chats: run later on Sonnet with two helpers (about 3M tokens), or drop it? Stopped before any findings.
+- Go for the DEV-14 helpers and build generations build chat (below)?
+- Connectors and plugins no chat used since 15 Dec (Lovable, Google Calendar, BigQuery, computer control, the engineering plugin, the council, finecomb and code-review-harness skills): Asa switches them off in Settings, roughly 15-20k tokens saved on every turn (estimate). Lovable and n8n are only for The Watcher.
+
 **Promised, not built**
 - DEV-13 build generations (Asa, 17 Dec): a build chat that grows large pushes, writes a note and hands over to a fresh build chat, even in the middle of one long job. Needs a reminder that fires during a long turn, not only when a message arrives (the POV library build chat ran 5 hours to 632k).
-- Full-text review of the 41 chats since 15 Dec against the DEV rules (Asa: "do it well. no mistakes"), running in helpers from the old planning chat.
+- DEV-14 helpers and build generations, one Sonnet build chat: (1) build chats send heavy reading (website research, many files, long test or log output, big docs) to a subagent with a short brief; (2) briefs name those helper jobs up front; (3) a reminder that fires during a long build turn and hands over to a fresh build chat when that is cheaper (about 90k fresh); (4) try it on one real build, then switch it on. Waits for Asa's go.
 
 **Done today:** DEV-18 (one size for functions; all sizes only when the look changes, POV's rules too), DEV-19 (every chat waits with a background watch, no sleep loops), Mission HQ: Claude merges (#11, pov-playbook#167). DEV-29 and the outline in the roadmap (#12). The size comparison in the reminder and DEV-13 handing over on it (#13, the side chat merges it when green).
 
