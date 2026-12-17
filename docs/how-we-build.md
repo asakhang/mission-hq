@@ -43,6 +43,9 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 ## Lean docs
 - **DEV-27** Rules one line each, split by area with an index; history kept apart. The roadmap keeps only what's live. A project's `CLAUDE.md` holds only that project's facts and points to its rules instead of repeating them.
 
+## Mistakes
+- **DEV-28** When Claude makes a mistake it corrects it, then at once finds why it happened (which rule, check or habit let it through) and proposes a patch to the rules or a check so it can't happen again: one decision, Claude's pick first.
+
 ## Setting it up on a computer
 1. Clone Mission HQ to `~/.claude/mission-hq` (`git clone https://github.com/asakhang/mission-hq.git`), kept on `main`; `git -C ~/.claude/mission-hq pull` brings changes.
 2. Make `~/.claude/CLAUDE.md` with the line `@~/.claude/mission-hq/docs/how-we-build.md`. Claude Code reads that file in every project on the computer.
