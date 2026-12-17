@@ -14,12 +14,13 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 - **DEV-7** One place for each kind of fact (rules, history, decisions, glossary, roadmap, changelog). Claude's private memory is never the place for a project fact.
 
 ## Chats and context
-- **DEV-8** Plan first, then build. A **planning chat** (Opus) takes one big thing, such as "the team plan". It starts by showing Asa an outline: the pieces in order and where it ends. His yes is its scope.
+- **DEV-8** Plan first, then build. A **planning chat** (Opus) takes one big thing, such as "the team plan". It starts by showing Asa an outline: the pieces in order and where it ends. His yes is its scope, written into the roadmap with its end line (DEV-29 checks each ask against it).
 - **DEV-9** The planning chat builds nothing itself. It opens a **build chat** (Sonnet, effort by size) per stage (a test, a piece, the switch-on after a merge, the walkthrough), each one fresh, and lets it go when it is done. The planning chat edits notes only. A small bug or tweak goes on the roadmap's **Quick fixes** list: the next build chat in that part of the app takes it along, or one build chat clears the list before the outline ends; one that can't wait gets a build chat at once. Stages that need neither each other's results nor the same files run at the same time; the outline names which ones wait, and on what. Build chats at work at the same time never touch the same files or a shared part; work that changes a shared part is done in one build chat.
 - **DEV-10** A brief carries only what its stage needs: the rules, the files by name, the existing code to reuse by file and function (pointers from the code map and glossary, DEV-25, never pasted code), the standing facts (how to reach outside services, what only a person can do), the steps after the merge with how many Approve taps, and what done means. The build chat's last report ends with **Brief check**: not needed, missing, size.
 - **DEV-11** Build chats report in a few lines; detail goes in a note file the planning chat opens only when it must. So the planning chat stays small across many build chats.
 - **DEV-12** Only the planning chat that owns a build chat sends it messages. A go is sent only once it is final, never followed by a hold.
 - **DEV-13** Handover: when its outline is done, or it has grown long anyway, the planning chat writes a short hand-over note, archives the build chats that are finished and detaches the ones still working (so their turns stop waking it), and goes quiet. It never waits to be asked: when a reminder says it has grown long, it asks itself whether now is a good moment, and if not, picks the earliest point that makes sense (a build chat has reported, a decision is logged) and hands over there for sure. Common sense, not a hard cut. The new planning chat starts every build chat after that. When Asa asks "what's next?" and the outline is done, the answer starts with the hand-over. Any chat that pauses to wait first pushes its work and writes where it stands in the roadmap on `main`.
+- **DEV-29** The planning chat sorts every ask from Asa against its outline in the roadmap: in it, do it; small, Quick fixes; a new big thing, the roadmap for the next planning chat (hand over if the outline is done); not about this project, refused in one line and nothing more. A reminder of about 30 words on each message keeps it (`hooks/scope-reminder.mjs`).
 - **DEV-14** A job of many clicks on a website goes to a small helper that starts empty and reports back.
 - **DEV-15** Read only what the job needs: the area files, not all the rules; history only when a rule's wording matters; search big docs instead of reading them whole; never the changelog at the start.
 
@@ -49,11 +50,11 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 ## Setting it up on a computer
 1. Clone Mission HQ to `~/.claude/mission-hq` (`git clone https://github.com/asakhang/mission-hq.git`), kept on `main`; `git -C ~/.claude/mission-hq pull` brings changes.
 2. Make `~/.claude/CLAUDE.md` with the line `@~/.claude/mission-hq/docs/how-we-build.md`. Claude Code reads that file in every project on the computer.
-3. Switch on the hand-over reminder (DEV-13): add this to `~/.claude/settings.json` (merge into any existing `hooks`; use the full path to your home folder if `~` doesn't expand). It reminds a long chat once at 2 MB of transcript, then at 4 MB, 8 MB; and before a compaction.
+3. Switch on the hand-over reminder (DEV-13) and the scope reminder (DEV-29): add this to `~/.claude/settings.json` (merge into any existing `hooks`; use the full path to your home folder if `~` doesn't expand). It reminds a long chat once at 2 MB of transcript, then at 4 MB, 8 MB; and before a compaction.
 ```json
 {
   "hooks": {
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }, { "type": "command", "command": "node ~/.claude/mission-hq/hooks/scope-reminder.mjs", "timeout": 10 }] }],
     "PreCompact": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }] }]
   }
 }
