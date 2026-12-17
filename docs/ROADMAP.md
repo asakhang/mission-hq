@@ -3,6 +3,30 @@
 One "session" is roughly one focused Claude chat. Housing keeps priority until move-in on 31 Oct 2026, so HQ work
 never risks Kamernet Live.
 
+## Rules and token use: hand-over (17 Dec, evening)
+From the planning chat that reviewed token use and how well 41 chats since 15 Dec kept the DEV rules.
+The next planning chat starts only when Asa says so: he has more questions for the old one first.
+
+**Waiting on Asa**
+- DEV-3: may Claude ask several questions in one message, numbered, each with its pick first? (He said one per message is "not good".)
+- When Asa and a chat are going back and forth on an issue, the chat's history is needed. The side chat suggested: stay while discussing; once settled, log the decision and hand over. Not decided.
+
+**Promised, not built**
+- A build chat that grows large stops, pushes, writes a note and reports, even in the middle of one long job. The size reminder only fires when a message arrives, so one long build turn is never reminded (the POV library build chat ran 5 hours to 632k).
+
+**Done today:** DEV-18 (one size for functions; all sizes only when the look changes, POV's rules too), DEV-19 (every chat waits with a background watch, no sleep loops), Mission HQ: Claude merges (#11, pov-playbook#167). DEV-29 and the outline in the roadmap (#12). The size comparison in the reminder and DEV-13 handing over on it (#13, the side chat merges it when green).
+
+**What the review found** (numbers from the chat logs):
+- 48 hours to 17 Dec: about 407M tokens re-read, 1.7M written; weekly limit at 76%.
+- In the 9 biggest chats, 56% of tokens (196M of 352M) came after the point where they should have ended. Worst: POV library step 2 build 95%, Job Search stage 3 build 90%, Mission HQ planning 79%, Job Search planning 1 63%.
+- Followed well: Opus plans and Sonnet builds; planning chats changed no code; Asa typed only in planning chats; build chats end with a Brief check.
+- Not followed: hand-overs late; stages too big (one brief = 5 pull requests or 5 hours); planning chats took on new big things and personal admin (Temper, VAT); build chats researched websites themselves (DEV-14); tests re-run dozens of times.
+- Every chat starts at about 85k tokens from connectors and tools before anything is said.
+
+**Quick fixes**
+- The Watcher's build chats were started from the Mission HQ folder, in extra full copies (`thewatcherco-ci`, `-freespace`, `-n8n-export`, `-off-n8n1`), so they never loaded The Watcher's own `CLAUDE.md`. Start them in The Watcher's folder, in worktrees, and clear the copies once nothing open uses them.
+- This roadmap has no Waiting on Asa or Promised, not built lists at the top (DEV-6).
+
 | Milestone | What you get | Sessions | State |
 |---|---|---|---|
 | **M0 Foundations** | Repo, docs, CI (typecheck, lint, Vitest, Playwright smoke), PWA shell with manifest, icons, passcode lock, offline shell, push test button, on GitHub Pages and installed on the phone | 1–2 | built 22 Oct 2026; waiting for Asa's 3 steps |
