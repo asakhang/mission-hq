@@ -8,11 +8,11 @@ From the planning chat that reviewed token use and how well 41 chats since 15 De
 The next planning chat starts only when Asa says so: he has more questions for the old one first.
 
 **Waiting on Asa**
-- DEV-3: may Claude ask several questions in one message, numbered, each with its pick first? (He said one per message is "not good".)
 - When Asa and a chat are going back and forth on an issue, the chat's history is needed. The side chat suggested: stay while discussing; once settled, log the decision and hand over. Not decided.
 
 **Promised, not built**
-- A build chat that grows large stops, pushes, writes a note and reports, even in the middle of one long job. The size reminder only fires when a message arrives, so one long build turn is never reminded (the POV library build chat ran 5 hours to 632k).
+- DEV-13 build generations (Asa, 17 Dec): a build chat that grows large pushes, writes a note and hands over to a fresh build chat, even in the middle of one long job. Needs a reminder that fires during a long turn, not only when a message arrives (the POV library build chat ran 5 hours to 632k).
+- Full-text review of the 41 chats since 15 Dec against the DEV rules (Asa: "do it well. no mistakes"), running in helpers from the old planning chat.
 
 **Done today:** DEV-18 (one size for functions; all sizes only when the look changes, POV's rules too), DEV-19 (every chat waits with a background watch, no sleep loops), Mission HQ: Claude merges (#11, pov-playbook#167). DEV-29 and the outline in the roadmap (#12). The size comparison in the reminder and DEV-13 handing over on it (#13, the side chat merges it when green).
 
