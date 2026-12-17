@@ -46,3 +46,12 @@ Every Claude chat in every one of Asa's projects reads this (see "Setting it up"
 ## Setting it up on a computer
 1. Clone Mission HQ to `~/.claude/mission-hq` (`git clone https://github.com/asakhang/mission-hq.git`), kept on `main`; `git -C ~/.claude/mission-hq pull` brings changes.
 2. Make `~/.claude/CLAUDE.md` with the line `@~/.claude/mission-hq/docs/how-we-build.md`. Claude Code reads that file in every project on the computer.
+3. Switch on the hand-over reminder (DEV-13): add this to `~/.claude/settings.json` (merge into any existing `hooks`; use the full path to your home folder if `~` doesn't expand). It reminds a long chat once at 2 MB of transcript, then at 4 MB, 8 MB; and before a compaction.
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "node ~/.claude/mission-hq/hooks/handover-reminder.mjs", "timeout": 10 }] }]
+  }
+}
+```
