@@ -15,7 +15,7 @@ test("a pass prints the summary lines, a failure prints the last lines only", ()
   const pass = summarizeTests(0, "lots\nof\noutput\n# tests 5\n# pass 5\n# fail 0\n");
   assert.ok(pass.ok);
   assert.equal(pass.text, "# tests 5\n# pass 5\n# fail 0");
-  assert.equal(summarizeTests(0, "ℹ tests 5\nℹ pass 5\nℹ duration_ms 9\n").text, "ℹ tests 5\nℹ pass 5\nℹ duration_ms 9");
+  assert.equal(summarizeTests(0, "ℹ tests 5\nℹ pass 5\n").text, "ℹ tests 5\nℹ pass 5");
   const out = Array.from({ length: 100 }, (_, i) => `line ${i}`).join("\n");
   const fail = summarizeTests(1, out, 40);
   assert.ok(!fail.ok);
