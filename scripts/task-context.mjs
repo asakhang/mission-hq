@@ -1,0 +1,125 @@
+// Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", and the code-map entries for what the task names.
+//
+// Usage (run from the project's root, or give --root):
+//   node ~/.claude/mission-hq/scripts/task-context.mjs [--roadmap docs/ROADMAP.md] [--map docs/CODE-MAP.md] [--task 1] [--max-chars 6000]
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { arg, cap } from "./cli.mjs";
+import { splitMap } from "./code-map.mjs";
+
+// The lines of one `## Heading` section of a markdown file (up to the next `## `), or null if there is no such heading.
+export function section(md, title) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((l) => new RegExp(`^##\\s+${title}\\b`, "i").test(l));
+  if (start < 0) return null;
+  let end = lines.findIndex((l, i) => i > start && /^##\s/.test(l));
+  if (end < 0) end = lines.length;
+  return lines.slice(start + 1, end);
+}
+
+// The tasks in a list: each starts at a top-level `- ` or `1. ` line and runs over its indented lines; a table or heading ends the list.
+export function parseTasks(sectionLines) {
+  const tasks = [];
+  let cur = null;
+  for (const l of sectionLines) {
+    if (/^([-*]|\d+\.)\s/.test(l)) { cur = [l]; tasks.push(cur); }
+    else if (cur && (/^\s+\S/.test(l) || !l.trim())) cur.push(l);
+    else if (l.trim()) cur = null;
+  }
+  return tasks.map((t) => t.join("\n").trim());
+}
+
+// The file and folder names a piece of text mentions: backticked words and anything with a slash in it.
+export function namedPaths(text) {
+  const found = new Set();
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) found.add(m[1]);
+  for (const m of text.matchAll(/(?:^|[\s(])([\w.@-]+\/[\w./@-]*)/g)) found.add(m[1]);
+  return [...found]
+    .map((p) => p.replace(/^\.\//, "").replace(/[.,;:)]+$/, ""))
+    .filter((p) => p && !/^https?:|:\/\//.test(p));
+}
+
+// The written-part entries of the map, one per `- \`folder/\`: ...` bullet with its continuation lines.
+export function writtenEntries(mapText) {
+  const parts = splitMap(mapText);
+  const written = (parts ? parts.before : mapText).split("\n");
+  const out = [];
+  for (let i = 0; i < written.length; i++) {
+    const m = written[i].match(/^- `([^`]+)`/);
+    if (!m) continue;
+    const lines = [written[i]];
+    while (i + 1 < written.length && /^\s+\S/.test(written[i + 1])) lines.push(written[++i]);
+    out.push({ path: m[1], text: lines.join("\n") });
+  }
+  return out;
+}
+
+// The generated-part groups: one per source file, its line plus the indented exported-function lines under it.
+export function generatedGroups(mapText) {
+  const parts = splitMap(mapText);
+  if (!parts) return [];
+  const groups = [];
+  for (const l of parts.generated.split("\n")) {
+    const m = l.match(/^- `([^`]+)`/);
+    if (m) groups.push({ path: m[1], lines: [l] });
+    else if (/^\s+- /.test(l) && groups.length) groups.at(-1).lines.push(l);
+  }
+  return groups;
+}
+
+// Which map entries a task touches: written entries and generated file groups for each named path.
+export function mapEntriesFor(taskText, mapText, maxGenerated = 40) {
+  const names = namedPaths(taskText);
+  const entries = writtenEntries(mapText);
+  const groups = generatedGroups(mapText);
+  const written = entries.filter((e) => names.some((n) => {
+    const nn = n.endsWith("/") ? n : n + "/";
+    return nn.startsWith(e.path) || e.path.startsWith(nn);
+  }));
+  const hit = groups.filter((g) => names.some((n) => g.path === n || g.path.startsWith(n.replace(/\/?$/, "/")) || (!n.includes("/") && g.path.endsWith("/" + n))));
+  const lines = hit.flatMap((g) => g.lines);
+  const shown = lines.slice(0, maxGenerated);
+  if (lines.length > shown.length) shown.push(`[cut: ${lines.length - shown.length} more lines; name a deeper folder or file in the task to see them]`);
+  return { written, generated: shown, names, noneNamed: !written.length && !hit.length };
+}
+
+// The whole report as text; `opts` holds the file contents and the task number.
+export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 6000 }) {
+  const out = [];
+  const next = section(roadmap, "Next tasks");
+  const tasks = next ? parseTasks(next) : [];
+  const task = tasks[taskNumber - 1];
+  if (!task) out.push(`## Task\nNo task ${taskNumber} under "Next tasks" (${tasks.length} found).`);
+  else {
+    const handoff = /hand-?off/i.test(task) ? " (has a Hand-off note: start there)" : "";
+    out.push(`## Task ${taskNumber} of ${tasks.length}${handoff}\n${cap(task, 2500, "the task")}`);
+  }
+  const waiting = section(roadmap, "Waiting on Asa");
+  const wl = waiting ? waiting.filter((l) => l.trim()).join("\n") : "";
+  out.push(`## Waiting on Asa\n${wl ? cap(wl, 1000, "the list") : "(nothing listed)"}`);
+  if (map === null) out.push("## Code map\n(map file not found)");
+  else if (task) {
+    const e = mapEntriesFor(task, map);
+    if (e.noneNamed) out.push(`## Code map\nThe task names no folder or file the map knows. Written part, all entries:\n${cap(writtenEntries(map).map((x) => x.text).join("\n"), 1800, "the written part")}`);
+    else out.push(`## Code map (what the task names)\n${[...e.written.map((x) => x.text), ...e.generated].join("\n")}`);
+  }
+  return cap(out.join("\n\n"), maxChars, "context");
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  const root = arg(argv, "--root", ".");
+  const roadmapPath = join(root, arg(argv, "--roadmap", "docs/ROADMAP.md"));
+  const mapPath = join(root, arg(argv, "--map", "docs/CODE-MAP.md"));
+  if (!existsSync(roadmapPath)) { console.error(`Roadmap not found: ${roadmapPath}. Pass --roadmap <file> (the project's CLAUDE.md says where it is).`); process.exit(1); }
+  const map = existsSync(mapPath) ? readFileSync(mapPath, "utf8").replace(/\r\n/g, "\n") : null;
+  console.log(buildReport({
+    roadmap: readFileSync(roadmapPath, "utf8"),
+    map,
+    taskNumber: Number(arg(argv, "--task", "1")) || 1,
+    maxChars: Number(arg(argv, "--max-chars", "6000")) || 6000,
+  }));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
