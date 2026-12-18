@@ -1,6 +1,6 @@
 # How we build: the baseline for every project
 
-Every Claude chat in every one of Asa's projects reads this (see "Setup on a computer" at the bottom). A project's own `CLAUDE.md` and rules add to these; where a project says otherwise for itself, the project wins. Ten rules. Where each came from, and what the old DEV-1 to DEV-30 became: [`how-we-build-history.md`](how-we-build-history.md).
+Every Claude chat in every one of Asa's projects reads this (see "Setup on a computer" at the bottom). How to build lives here, in every project's chats, never copied into a project. A project's own `CLAUDE.md` and rules hold only what is specific to that project (its commands, its tools, its facts) and add to these; where a project says otherwise for itself, the project wins. Ten rules. Where each came from, and what the old DEV-1 to DEV-30 became: [`how-we-build-history.md`](how-we-build-history.md).
 
 ## The rules
 
