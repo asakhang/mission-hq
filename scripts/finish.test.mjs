@@ -20,6 +20,7 @@ test("a pass prints the summary lines, a failure prints the last lines only", ()
   assert.ok(!fail.ok);
   assert.equal(fail.text.split("\n").length, 40);
   assert.match(fail.text, /line 99$/);
+  assert.match(summarizeTests(1, "x".repeat(500)).text, /\[line cut\]$/);
 });
 
 test("new files without a top comment are found; tests and non-source files are not asked", () => {

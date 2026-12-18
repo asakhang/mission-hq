@@ -15,7 +15,7 @@ const SUMMARY = /^(#\s*(tests|pass|fail|skipped|duration)\b|\s*(Tests?|Test File
 
 // The pass/fail summary of a test run: summary lines on a pass, the last `n` lines of output on a failure.
 export function summarizeTests(code, output, n = 40) {
-  if (code !== 0) return { ok: false, text: lastLines(output, n) };
+  if (code !== 0) return { ok: false, text: lastLines(output, n).split("\n").map((l) => (l.length > 240 ? l.slice(0, 240) + " [line cut]" : l)).join("\n") };
   const lines = output.split(/\r?\n/).filter((l) => SUMMARY.test(l)).slice(-8).map((l) => l.trim());
   return { ok: true, text: lines.join("\n") };
 }
@@ -69,7 +69,7 @@ function main() {
   // 3. What changed.
   const stat = run("git", ["diff", "--stat", `${base}...`], { cwd: root });
   const dirty = run("git", ["status", "--porcelain"], { cwd: root }).out.trim();
-  console.log(`diff vs ${base}:\n  ${(stat.code === 0 ? stat.out.trim() || "(no committed changes)" : `could not diff: ${lastLines(stat.out, 2)}`).replace(/\n/g, "\n  ")}`);
+  console.log(`diff vs ${base}:\n  ${(stat.code === 0 ? stat.out.trimEnd().replace(/^ +/gm, "") || "(no committed changes)" : `could not diff: ${lastLines(stat.out, 2)}`).replace(/\n/g, "\n  ")}`);
   if (dirty) console.log(`  note: ${dirty.split("\n").length} uncommitted change(s) not in the diff above`);
 
   // 4. New files with no top comment (B-8).
