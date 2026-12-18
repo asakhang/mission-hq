@@ -1,6 +1,30 @@
 # How we build: history
 
-Asa's words, dates and where each DEV rule came from. Same IDs as [`how-we-build.md`](how-we-build.md).
+Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
+
+## 18 Dec 2026: rules cut from 30 to 10 (B-1 to B-10)
+A professional review of the build rules found they cost too many tokens and slowed work: 30 rules read on every turn, a planning chat relaying to build chats, hand-overs left to judgment, and rules growing with every mistake. Asa agreed to cut them to 10 in three layers: **rules** (always read, short), **skills** (read only when a job needs them: `start-task`, `finish-task`, `hand-off`, `log-decision`) and **scripts, hooks and CI** (machine-enforced: the chat-size hook, the code map check). One task = one chat = one small pull request; no planning chat; a long chat is stopped by script at a soft limit after it finishes its step; the code map is half written, half generated from code comments (comments say why, never what); Claude is his blunt engineering mentor. [Asa, 18 Dec: agreed in the review chat; his exact words are in that chat and are not copied here.] **Replaces: DEV-1 to DEV-30** (all of them; the table below says where each went). The size reminder (`handover-reminder.mjs`, `scope-reminder.mjs`) is replaced by `hooks/chat-size-limit.mjs`: soft limit 350k and hard limit 550k tokens a turn (first 200k and 350k; Asa found that too low: [Asa, 18 Dec: "i wouldnt mind if it went up to 500k of development, as long as its actually 500k of development, not rereading old stuff. so maybe thats more about having a well drawn plan and outline no?"]; the real control is a small task with a clear plan, the limit only catches the task that was too big). **Who merges:** [Asa, 18 Dec: "the rule is you merge"] so B-5 says Claude merges once CI is green and the walkthrough is done, unless the project says Asa approves.
+
+**What the review found** (numbers from the chat logs, 48 hours to 17 Dec): about 407M tokens re-read, 1.7M written; in the 9 biggest chats 56% of tokens came after the point where they should have ended (worst: POV library build 95%, Job Search stage 3 build 90%, Mission HQ planning 79%); every chat started at about 85k tokens from connectors and tools.
+
+### What each old rule became
+| Old | Now |
+|---|---|
+| DEV-1, 3 | B-1 |
+| DEV-4, 7, 27 | B-2 |
+| DEV-5 | B-3 (history only for big decisions) |
+| DEV-6 | B-4 (Promised, not built becomes Next tasks) |
+| DEV-8, 9, 10, 22, 30 | B-4, B-5 (no planning chat; the brief is the roadmap task) |
+| DEV-2, 11, 12, 13, 29 | dropped: no planning chat to relay through. Asa talks to the task chat. |
+| DEV-13 hand-over by judgment | B-6 (a hard stop by script) |
+| DEV-14, 15 | B-7 |
+| DEV-25 | B-8 |
+| DEV-16, 17, 18, 21 | B-9 (the learned check map is dropped until there's a project big enough to need it) |
+| DEV-24, 26 | B-10 |
+| DEV-19 | dropped: Claude Code already waits on background work |
+| DEV-20 | setup step 4 |
+| DEV-23 | dropped: the merged pull requests are the changelog |
+| DEV-28 | "Keeping it small" (a test or script, not a rule) |
 
 ## Why this file exists (15 Dec 2026)
 The rules grew inside POV Playbook (`docs/rules/work.md`, WORK-1 to WORK-19) and were true only there. [Asa, 15 Dec: "this POV playbook is just one project. Out of many that I want to do. I think we need to develop and re-overhaul the whole token and context handling thing. With like baseline rules that are always going to be true for no matter what the project ... that will be part of Mission HQ and then Mission HQ gets read every time for projects ... it's gonna be like the Bible of how to develop."] Claude's picks, his yes ("yes write it"): kept in this public repo (no secrets or personal data in it); Claude merges when green unless a project says Asa approves (Mission HQ keeps its own way); set up first on his main PC, with the steps for any other computer.

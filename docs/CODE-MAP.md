@@ -1,0 +1,78 @@
+# Mission HQ: code map
+
+Written part (by hand): what each top-level folder owns, who may use it, where new things go. Generated part (by script, from each file's top comment and each exported function's comment): what exists where. Rebuild it with `node scripts/code-map.mjs`; CI runs `node scripts/code-map.mjs --check` and fails on a stale map or a folder missing here (B-8).
+
+## Written part
+
+- `app/`: the phone app (PWA, React + Vite). Talks to the backend only through `app/src/api.ts`. New screens go in `app/src/`, one file per screen; the rooms list is `app/src/projects.ts`.
+- `supabase/`: the backend in the shared Supabase project: schema `hq` migrations and edge functions named `hq-*`. May not touch Kamernet Live. The app calls it; it never calls the app. New function: `supabase/functions/hq-<name>/`; new table: a migration in `supabase/migrations/`.
+- `workers/`: jobs that run on Asa's PC (one folder each), outside the app and the backend. A worker may talk to the backend; nothing imports from a worker.
+- `hooks/`: Claude Code hooks, run by the machine on every computer from the `~/.claude/mission-hq` clone. Own tests next to each hook.
+- `scripts/`: small command-line tools for any project (the code map builder). No dependencies; each has its own test.
+- `skills/`: Claude Code skills (`<name>/SKILL.md`), linked into `~/.claude/skills` by `node scripts/install-skills.mjs`. A new skill only once a job has come up three times.
+- `docs/`: rules, roadmap, decisions, design, this map. Notes only; nothing imports from here.
+
+## Generated part
+
+<!-- code-map:generated:start (run `node scripts/code-map.mjs`; do not edit by hand) -->
+
+#### `app/`
+- `app/eslint.config.js`: (no description)
+- `app/playwright.config.ts`: (no description)
+- `app/public/sw.js`: Mission HQ service worker (adapted from Kamernet Live's sw.js).
+- `app/scripts/icons.mjs`: Renders public/icons/icon.svg to the PNG sizes the manifest needs. Run: npm run icons
+- `app/src/App.tsx`: (no description)
+  - `App()`: (no description)
+- `app/src/Home.tsx`: (no description)
+  - `Home()`: (no description)
+- `app/src/Lock.tsx`: (no description)
+  - `Lock()`: Same pattern as Kamernet Live: the passcode is checked by the server and then kept only in this browser.
+- `app/src/api.ts`: Talking to the Mission HQ backend (Supabase edge functions in the shared project).
+  - `explain()`: A plain-English message for each kind of failure, shown in the app.
+  - `call()`: (no description)
+  - `pushStatus()`: (no description)
+- `app/src/main.tsx`: (no description)
+- `app/src/projects.ts`: The rooms. In M0 these are plain cards; M1 fills them from schema hq, M2 turns them into illustrated scenes.
+- `app/src/push.ts`: Phone notifications: register the service worker, subscribe this browser, send a test.
+  - `pushSupported()`: (no description)
+  - `b64uToBytes()`: base64url (as the server sends the VAPID public key) -> bytes for pushManager.subscribe
+  - `registerSW()`: (no description)
+  - `currentSubscription()`: (no description)
+  - `turnOn()`: asks permission (once), subscribes with the server's key and saves the subscription on the server
+  - `turnOff()`: (no description)
+  - `sendTest()`: (no description)
+- `app/vite.config.ts`: (no description)
+
+#### `hooks/`
+- `hooks/chat-size-limit.mjs`: Hook for PostToolUse (B-6): after every tool call, reads the chat's real size and tells it when to stop.
+  - `SOFT_TEXT()`: What the soft limit tells the chat (k = its size).
+  - `HARD_TEXT()`: What the hard limit tells the chat, and shows Asa.
+  - `carryK()`: The size of the chat's last turn in K tokens, from the usage on the last assistant line (reads only the file's tail).
+  - `level()`: Which limit the size has reached: 0 none, 1 soft, 2 hard.
+
+#### `scripts/`
+- `scripts/code-map.mjs`: Builds and checks the generated half of a project's code map (B-8): reusable in any project, no dependencies.
+  - `topFolders()`: Top-level folders worth a map entry: not hidden, not build output, not in `extraIgnore`.
+  - `sourceFiles()`: Source files under a folder, tests and type stubs left out (they are not "what exists where").
+  - `fileDescription()`: What a file says it is for: the first real line of the comment at the very top (after a shebang or "use strict").
+  - `exportedFunctions()`: Exported functions with the comment directly above each (JS and TS only).
+  - `generate()`: The generated part, as markdown: per top-level folder, each file with its description and exported functions.
+  - `splitMap()`: Splits a map file into the written part and the generated block; null if the markers are missing.
+  - `missingFolders()`: Top-level folders with no `folder/` mention in the written part of the map.
+- `scripts/install-skills.mjs`: Links every skill in this repo's skills/ folder into ~/.claude/skills so Claude Code loads it in every project.
+  - `installSkills()`: Links each skill folder under `skillsDir` into `target`; returns what happened per skill.
+
+#### `supabase/`
+- `supabase/functions/hq-push/index.ts`: Edge function "hq-push": browser notifications from the Mission HQ app to Asa's phone (web push, no extra app).
+- `supabase/functions/hq-push/webpush.ts`: Web Push (browser notifications) with plain WebCrypto: VAPID (RFC 8292) + aes128gcm payload encryption (RFC 8291).
+  - `b64u()`: (no description)
+  - `unb64u()`: (no description)
+  - `makeVapid()`: a new VAPID key pair: {publicKey (base64url, for the browser), privateJwk (JSON, stays on the server)}
+  - `encrypt()`: encrypt one message for one browser subscription (RFC 8291, single record)
+  - `sendWebPush()`: send; returns the HTTP status (201 = delivered to the push service; 404/410 = subscription gone)
+- `supabase/migrations/20261022120222_hq_init.sql`: Mission HQ, M0: its own schema "hq" inside the shared Supabase project (see docs/decisions/0002-shared-supabase.md).
+
+#### `workers/`
+- `workers/ig-saves/sort.py`: Sort Instagram saved posts into buckets with plain keyword rules (no AI).
+
+<!-- code-map:generated:end -->

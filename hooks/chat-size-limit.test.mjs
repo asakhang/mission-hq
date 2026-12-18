@@ -1,0 +1,74 @@
+// Run: node --test hooks/chat-size-limit.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { carryK, level } from "./chat-size-limit.mjs";
+
+const script = join(dirname(fileURLToPath(import.meta.url)), "chat-size-limit.mjs");
+const dir = mkdtempSync(join(tmpdir(), "size-limit-test-"));
+
+// A transcript whose last assistant line used `k` thousand tokens (a few lines around it are noise).
+function transcript(name, k) {
+  const usage = (n) => JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 10, cache_read_input_tokens: n - 10, cache_creation_input_tokens: 0 } } });
+  const p = join(dir, name);
+  writeFileSync(p, [usage(50_000), '{"type":"user"}', usage(k * 1000), '{"type":"tool_result"}'].join("\n") + "\n");
+  return p;
+}
+function run(path, session = "s1", extra = {}) {
+  const r = spawnSync("node", [script], {
+    input: JSON.stringify({ hook_event_name: "PostToolUse", transcript_path: path, session_id: session, ...extra }),
+    env: { ...process.env, CHAT_LIMIT_STATE_DIR: dir },
+    encoding: "utf8",
+  });
+  return r.stdout;
+}
+
+test("reads the last turn's size from the transcript", () => {
+  assert.equal(carryK(transcript("a.jsonl", 123)), 123);
+  assert.equal(carryK(join(dir, "missing.jsonl")), 0);
+});
+
+test("levels: none below 350k, soft from 350k, hard from 550k", () => {
+  assert.deepEqual([100, 349, 350, 549, 550, 700].map(level), [0, 0, 1, 1, 2, 2]);
+});
+
+test("silent below the soft limit", () => {
+  assert.equal(run(transcript("b.jsonl", 300), "s-small"), "");
+});
+
+test("soft limit says finish the step, test, commit, hand off, and speaks once", () => {
+  const first = run(transcript("c.jsonl", 360), "s-soft");
+  assert.match(first, /PostToolUse/);
+  assert.match(first, /hand-off skill/);
+  assert.match(first, /Finish the step/);
+  assert.equal(run(transcript("c.jsonl", 380), "s-soft"), "");
+});
+
+test("hard limit speaks after the soft one, once, and shows the user a message", () => {
+  run(transcript("d.jsonl", 360), "s-hard");
+  const hard = run(transcript("d.jsonl", 560), "s-hard");
+  assert.match(hard, /HARD LIMIT/);
+  assert.match(hard, /systemMessage/);
+  assert.equal(run(transcript("d.jsonl", 400), "s-hard"), "");
+});
+
+test("a chat that jumps straight past both limits gets only the hard message", () => {
+  assert.match(run(transcript("e.jsonl", 700), "s-jump"), /HARD LIMIT/);
+});
+
+test("another chat has its own count", () => {
+  assert.match(run(transcript("f.jsonl", 360), "s-other"), /hand-off skill/);
+});
+
+test("a helper's tool calls and other events stay silent", () => {
+  assert.equal(run(transcript("g.jsonl", 700), "s-agent", { agent_id: "x" }), "");
+  assert.equal(run(transcript("g.jsonl", 700), "s-event", { hook_event_name: "UserPromptSubmit" }), "");
+});
+
+test("bad input stays silent", () => {
+  assert.equal(run(join(dir, "missing.jsonl"), "s-bad"), "");
+});
