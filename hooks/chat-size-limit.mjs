@@ -4,9 +4,11 @@
 //
 // Why these numbers (K = thousand tokens the chat re-reads on every turn):
 // - A fresh chat starts at about 90K (tools, rules, a short note). Everything above that is work it carries.
-// - Soft 200K: about 110K of real work. Past this each turn costs over twice a fresh chat's, and the 18 Dec 2026
-//   review found build chats that ran on to 600K+ spent over half their tokens after the point they should have stopped.
-// - Hard 350K: room to finish a step that was mid-flight at the soft limit, not enough to keep building.
+// - Soft 350K: about 260K of real work, which is a lot: a small task never gets here. Every turn re-reads the whole chat,
+//   so at 350K a turn re-reads about 4x what a fresh chat's turn does. The 18 Dec 2026 review found build chats that ran on
+//   to 600K+ spent over half their tokens after the point they should have stopped.
+// - Hard 550K: room to finish a step that was mid-flight at the soft limit, not enough to keep building.
+// The real control is a small task with a clear plan (B-5); these limits only catch the task that was too big.
 // Both can be tuned with the CHAT_SOFT_LIMIT_K and CHAT_HARD_LIMIT_K environment variables.
 // Each limit speaks once per chat (a state file in the temp folder), so it never nags and costs no tokens in between.
 import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from "node:fs";
@@ -14,8 +16,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SOFT_K = Number(process.env.CHAT_SOFT_LIMIT_K) || 200;
-export const HARD_K = Number(process.env.CHAT_HARD_LIMIT_K) || 350;
+export const SOFT_K = Number(process.env.CHAT_SOFT_LIMIT_K) || 350;
+export const HARD_K = Number(process.env.CHAT_HARD_LIMIT_K) || 550;
 
 // What the soft limit tells the chat (k = its size).
 export const SOFT_TEXT = (k) =>

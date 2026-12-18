@@ -32,41 +32,41 @@ test("reads the last turn's size from the transcript", () => {
   assert.equal(carryK(join(dir, "missing.jsonl")), 0);
 });
 
-test("levels: none below 200k, soft from 200k, hard from 350k", () => {
-  assert.deepEqual([100, 199, 200, 349, 350, 600].map(level), [0, 0, 1, 1, 2, 2]);
+test("levels: none below 350k, soft from 350k, hard from 550k", () => {
+  assert.deepEqual([100, 349, 350, 549, 550, 700].map(level), [0, 0, 1, 1, 2, 2]);
 });
 
 test("silent below the soft limit", () => {
-  assert.equal(run(transcript("b.jsonl", 150), "s-small"), "");
+  assert.equal(run(transcript("b.jsonl", 300), "s-small"), "");
 });
 
 test("soft limit says finish the step, test, commit, hand off, and speaks once", () => {
-  const first = run(transcript("c.jsonl", 210), "s-soft");
+  const first = run(transcript("c.jsonl", 360), "s-soft");
   assert.match(first, /PostToolUse/);
   assert.match(first, /hand-off skill/);
   assert.match(first, /Finish the step/);
-  assert.equal(run(transcript("c.jsonl", 230), "s-soft"), "");
+  assert.equal(run(transcript("c.jsonl", 380), "s-soft"), "");
 });
 
 test("hard limit speaks after the soft one, once, and shows the user a message", () => {
-  run(transcript("d.jsonl", 210), "s-hard");
-  const hard = run(transcript("d.jsonl", 360), "s-hard");
+  run(transcript("d.jsonl", 360), "s-hard");
+  const hard = run(transcript("d.jsonl", 560), "s-hard");
   assert.match(hard, /HARD LIMIT/);
   assert.match(hard, /systemMessage/);
   assert.equal(run(transcript("d.jsonl", 400), "s-hard"), "");
 });
 
 test("a chat that jumps straight past both limits gets only the hard message", () => {
-  assert.match(run(transcript("e.jsonl", 500), "s-jump"), /HARD LIMIT/);
+  assert.match(run(transcript("e.jsonl", 700), "s-jump"), /HARD LIMIT/);
 });
 
 test("another chat has its own count", () => {
-  assert.match(run(transcript("f.jsonl", 210), "s-other"), /hand-off skill/);
+  assert.match(run(transcript("f.jsonl", 360), "s-other"), /hand-off skill/);
 });
 
 test("a helper's tool calls and other events stay silent", () => {
-  assert.equal(run(transcript("g.jsonl", 500), "s-agent", { agent_id: "x" }), "");
-  assert.equal(run(transcript("g.jsonl", 500), "s-event", { hook_event_name: "UserPromptSubmit" }), "");
+  assert.equal(run(transcript("g.jsonl", 700), "s-agent", { agent_id: "x" }), "");
+  assert.equal(run(transcript("g.jsonl", 700), "s-event", { hook_event_name: "UserPromptSubmit" }), "");
 });
 
 test("bad input stays silent", () => {

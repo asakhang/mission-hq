@@ -3,30 +3,19 @@
 One "session" is roughly one focused Claude chat. Housing keeps priority until move-in on 31 Oct 2026, so HQ work
 never risks Kamernet Live.
 
-## Rules and token use: hand-over (17 Dec, evening)
-From the planning chat that reviewed token use and how well 41 chats since 15 Dec kept the DEV rules.
-The next planning chat starts only when Asa says so: he has more questions for the old one first.
+## Waiting on Asa
+- Switch off connectors and plugins no chat used since 15 Dec (Lovable, Google Calendar, BigQuery, computer control, the engineering plugin, the council, finecomb and code-review-harness skills): roughly 15-20k tokens saved on every turn (estimate). Lovable and n8n are only for The Watcher.
+- Switch off bots that comment on pull requests (Setup, step 6).
+- The first real test of the new system: a fresh task chat, assessed from The Watcher's session (Asa's plan, 18 Dec).
 
-**Waiting on Asa**
-- Go for the DEV-14 helpers and build generations build chat (below)?
-- Connectors and plugins no chat used since 15 Dec (Lovable, Google Calendar, BigQuery, computer control, the engineering plugin, the council, finecomb and code-review-harness skills): Asa switches them off in Settings, roughly 15-20k tokens saved on every turn (estimate). Lovable and n8n are only for The Watcher.
+## Next tasks
+Each is one small pull request (B-4). The rules cut to 10 (B-1 to B-10) is done; its history is in `docs/how-we-build-history.md`.
 
-**Promised, not built**
-- DEV-13 build generations (Asa, 17 Dec): a build chat that grows large pushes, writes a note and hands over to a fresh build chat, even in the middle of one long job. Needs a reminder that fires during a long turn, not only when a message arrives (the POV library build chat ran 5 hours to 632k).
-- DEV-14 helpers and build generations, one Sonnet build chat: (1) build chats send heavy reading (website research, many files, long test or log output, big docs) to a subagent with a short brief; (2) briefs name those helper jobs up front; (3) a reminder that fires during a long build turn and hands over to a fresh build chat when that is cheaper (about 90k fresh); (4) try it on one real build, then switch it on. Waits for Asa's go.
-
-**Done today:** Asa's answers logged: cost warning before 1M-token jobs (DEV-8), side discussion chats (DEV-29), the 41-chat review dropped. DEV-18 (one size for functions; all sizes only when the look changes, POV's rules too), DEV-19 (every chat waits with a background watch, no sleep loops), Mission HQ: Claude merges (#11, pov-playbook#167). DEV-29 and the outline in the roadmap (#12). The size comparison in the reminder and DEV-13 handing over on it (#13, the side chat merges it when green).
-
-**What the review found** (numbers from the chat logs):
-- 48 hours to 17 Dec: about 407M tokens re-read, 1.7M written; weekly limit at 76%.
-- In the 9 biggest chats, 56% of tokens (196M of 352M) came after the point where they should have ended. Worst: POV library step 2 build 95%, Job Search stage 3 build 90%, Mission HQ planning 79%, Job Search planning 1 63%.
-- Followed well: Opus plans and Sonnet builds; planning chats changed no code; Asa typed only in planning chats; build chats end with a Brief check.
-- Not followed: hand-overs late; stages too big (one brief = 5 pull requests or 5 hours); planning chats took on new big things and personal admin (Temper, VAT); build chats researched websites themselves (DEV-14); tests re-run dozens of times.
-- Every chat starts at about 85k tokens from connectors and tools before anything is said.
-
-**Quick fixes**
-- The Watcher's build chats were started from the Mission HQ folder, in extra full copies (`thewatcherco-ci`, `-freespace`, `-n8n-export`, `-off-n8n1`), so they never loaded The Watcher's own `CLAUDE.md`. Start them in The Watcher's folder, in worktrees, and clear the copies once nothing open uses them.
-- This roadmap has no Waiting on Asa or Promised, not built lists at the top (DEV-6).
+- **Prepare pov-playbook for the B-rules.** In `pov-playbook`: change every DEV-n citation in its `CLAUDE.md`, rules and roadmap to the B-number it became (table in the history file), leave old history entries alone, decide what happens to its own skills or checks that overlap the new skills. Done = no live line cites a DEV number, its CI is green, the chat sizes and skills are mentioned only if the project needs them.
+- **Prepare Job Search for the B-rules.** Same, in `Job Search`: its `CLAUDE.md`, `docs/rules/`, roadmap, `tools/affected.ts` and `tools/pr-check.ts` comments, and its skills `decide`, `done` and `next`, which overlap `log-decision`, `finish-task` and `start-task`.
+- **Prepare The Watcher for the B-rules.** Its `thewatcherco` folder (`CLAUDE.md`, `docs/rules/`, roadmap, architecture, skill `ship-change`). Also clear the full copies `thewatcherco-ci`, `-freespace`, `-n8n-export` and `-off-n8n1` once nothing open uses them, and start its chats from The Watcher's own folder so they load its `CLAUDE.md`. The list of lines is in the notes folder of the 18 Dec session (`old-dev-citations.md`).
+- **Describe the app's files for the code map.** Add the one-line top comment to the app's files and a one-line description to its exported functions (18 spots show "(no description)" in `docs/CODE-MAP.md`), then run `node scripts/code-map.mjs`.
+- **Code map: check which part may use which (B-8).** Not built: a CI check that fails when one part imports from a part the map says it may not. Needs Asa's yes first; the written part of the map has to say who may use whom in a form the script can read.
 
 | Milestone | What you get | Sessions | State |
 |---|---|---|---|
