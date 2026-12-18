@@ -7,8 +7,8 @@ description: Start a task in a project. Use at the beginning of a chat that will
 
 One task = one chat = one branch = one small pull request (B-5). Do these in order, and stop reading as soon as you can answer the questions in step 3.
 
-1. **Find the task.** Asa names it, or take the first one under **Next tasks** in the project's roadmap (`docs/ROADMAP.md`). If it has a **Hand-off** note, that note is your starting point: read it first.
-2. **Read only what it needs.** The task's own lines; the project's `CLAUDE.md` rules that touch it; the code map's written part, plus the generated entries for the folders the task touches (`docs/CODE-MAP.md`). Not the whole repo, not the history, not the changelog. Heavy reading (websites, many files, long logs) goes to a subagent that returns a short answer (B-7).
+1. **Find the task.** Asa names it, or take the first one under **Next tasks** in the project's roadmap (its `CLAUDE.md` says where; in Mission HQ `docs/ROADMAP.md`). If it has a **Hand-off** note, that note is your starting point: read it first.
+2. **Read only what it needs.** The task's own lines; the project's `CLAUDE.md` rules that touch it; the code map's written part, plus the generated entries for the folders the task touches (its `CLAUDE.md` says where; in Mission HQ `docs/CODE-MAP.md`). Not the whole repo, not the history, not the changelog. Heavy reading (websites, many files, long logs) goes to a subagent that returns a short answer (B-7).
 3. **Confirm scope in a few lines to Asa**, no more:
    - what you will build and what you will leave out;
    - which files and folders, and what already exists that you will reuse (name file and function from the map);
