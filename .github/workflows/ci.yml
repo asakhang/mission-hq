@@ -1,5 +1,5 @@
 name: CI
-# A change to notes only (docs and .md files) runs no checks (DEV-17).
+# A change to notes only (docs and .md files) runs no checks (B-9).
 on:
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']
@@ -39,6 +39,19 @@ jobs:
           name: playwright-report
           path: app/playwright-report
           retention-days: 7
+
+  tools:
+    # Hooks, scripts and the code map check (B-6, B-8): plain Node, no install.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests for hooks and scripts
+        run: node --test hooks/*.test.mjs scripts/*.test.mjs
+      - name: Code map is current and covers every top-level folder
+        run: node scripts/code-map.mjs --check
 
   functions:
     runs-on: ubuntu-latest

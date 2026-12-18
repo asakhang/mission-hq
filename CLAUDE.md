@@ -1,6 +1,6 @@
 # Mission HQ: rules for Claude
 
-**How we build, in every project:** `docs/how-we-build.md` (the DEV rules), read by every chat through `~/.claude/CLAUDE.md`. Below is only what is Mission HQ's own.
+**How we build, in every project:** `docs/how-we-build.md` (the B-rules), read by every chat through `~/.claude/CLAUDE.md`. Below is only what is Mission HQ's own.
 
 Read `docs/DESIGN.md` first. The Mission coordinator's own rules are in `C:\Users\Santa\Mission\CLAUDE.md`;
 the original plan is `C:\Users\Santa\Mission\hq\PLAN.md`.
@@ -13,7 +13,7 @@ the original plan is `C:\Users\Santa\Mission\hq\PLAN.md`.
   Requests in the app that are really changes to the app are answered with `needs_chat`.
 - **Using a project happens in the app.** Anything Asa must do or see (questions, approvals, setup steps, health,
   alerts) belongs in HQ, not in a chat or a markdown file.
-- Each feature: its own branch and pull request; CI must be green; Claude merges (DEV-22).
+- Each feature: its own branch and pull request; CI must be green; Claude merges.
 
 ## Outward actions (Asa, 22 Oct 2026)
 - **Sending messages and applying:** every draft has two buttons. **"Send for me"** = the agent sends it now through
