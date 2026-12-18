@@ -8,7 +8,7 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
 - `supabase/`: the backend in the shared Supabase project: schema `hq` migrations and edge functions named `hq-*`. May not touch Kamernet Live. The app calls it; it never calls the app. New function: `supabase/functions/hq-<name>/`; new table: a migration in `supabase/migrations/`.
 - `workers/`: jobs that run on Asa's PC (one folder each), outside the app and the backend. A worker may talk to the backend; nothing imports from a worker.
 - `hooks/`: Claude Code hooks, run by the machine on every computer from the `~/.claude/mission-hq` clone. Own tests next to each hook.
-- `scripts/`: small command-line tools for any project (the code map builder). No dependencies; each has its own test.
+- `scripts/`: small command-line tools for any project, run from the `~/.claude/mission-hq` clone with the project root as the working folder: the code map builder, and the build-chat tools `task-context` (load the task), `finish` (checks at the end) and `ship` (pull request and merge); `cli.mjs` holds what they share. No dependencies; each has its own test.
 - `skills/`: Claude Code skills (`<name>/SKILL.md`), linked into `~/.claude/skills` by `node scripts/install-skills.mjs`. A new skill only once a job has come up three times.
 - `docs/`: rules, roadmap, decisions, design, this map. Notes only; nothing imports from here.
 
@@ -51,6 +51,12 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
   - `level()`: Which limit the size has reached: 0 none, 1 soft, 2 hard.
 
 #### `scripts/`
+- `scripts/cli.mjs`: Small helpers shared by the build-chat scripts (task-context, finish, ship): read flags, run a command, cut text short.
+  - `arg()`: The value after `--name` in argv, or the fallback; a flag with no value after it gives the fallback.
+  - `flag()`: True when the bare flag (`--name`) is present.
+  - `run()`: Runs a program (no shell) or, with `shell: true`, a command line; returns { code, out } with stdout and stderr together.
+  - `lastLines()`: The last n non-empty lines of some text.
+  - `cap()`: Text cut to at most `max` characters on a line boundary, with a note saying how much was left out.
 - `scripts/code-map.mjs`: Builds and checks the generated half of a project's code map (B-8): reusable in any project, no dependencies.
   - `topFolders()`: Top-level folders worth a map entry: not hidden, not build output, not in `extraIgnore`.
   - `sourceFiles()`: Source files under a folder, tests and type stubs left out (they are not "what exists where").
@@ -59,8 +65,22 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
   - `generate()`: The generated part, as markdown: per top-level folder, each file with its description and exported functions.
   - `splitMap()`: Splits a map file into the written part and the generated block; null if the markers are missing.
   - `missingFolders()`: Top-level folders with no `folder/` mention in the written part of the map.
+- `scripts/finish.mjs`: The end of a task in one command: refresh and check the code map, run the project's tests once, show the diff size, list new files with no top comment.
+  - `summarizeTests()`: The pass/fail summary of a test run: summary lines on a pass, the last `n` lines of output on a failure.
+  - `filesWithoutTopComment()`: New source files (tests and type stubs left out) whose first lines hold no comment saying what the file is for.
 - `scripts/install-skills.mjs`: Links every skill in this repo's skills/ folder into ~/.claude/skills so Claude Code loads it in every project.
   - `installSkills()`: Links each skill folder under `skillsDir` into `target`; returns what happened per skill.
+- `scripts/ship.mjs`: Ships a branch in one command: push, open the pull request, wait for checks once, merge only if every check is green.
+  - `decide()`: Whether to merge, from the JSON of `gh pr checks --json name,bucket`: only when there is at least one check and all passed or were skipped.
+  - `prNumber()`: The pull request number at the end of its URL, or null.
+- `scripts/task-context.mjs`: Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", and the code-map entries for what the task names.
+  - `section()`: The lines of one `## Heading` section of a markdown file (up to the next `## `), or null if there is no such heading.
+  - `parseTasks()`: The tasks in a list: each starts at a top-level `- ` or `1. ` line and runs over its indented lines; a table or heading ends the list.
+  - `namedPaths()`: The file and folder names a piece of text mentions: backticked words and anything with a slash in it.
+  - `writtenEntries()`: The written-part entries of the map, one per `- \`folder/\`: ...` bullet with its continuation lines.
+  - `generatedGroups()`: The generated-part groups: one per source file, its line plus the indented exported-function lines under it.
+  - `mapEntriesFor()`: Which map entries a task touches: written entries and generated file groups for each named path.
+  - `buildReport()`: The whole report as text; `opts` holds the file contents and the task number.
 
 #### `supabase/`
 - `supabase/functions/hq-push/index.ts`: Edge function "hq-push": browser notifications from the Mission HQ app to Asa's phone (web push, no extra app).

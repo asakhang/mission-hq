@@ -16,6 +16,8 @@ Each is one small pull request (B-4). The rules cut to 10 (B-1 to B-10) is done;
 - **Prepare The Watcher for the B-rules.** Its `thewatcherco` folder (`CLAUDE.md`, `docs/rules/`, roadmap, architecture, skill `ship-change`). Also clear the full copies `thewatcherco-ci`, `-freespace`, `-n8n-export` and `-off-n8n1` once nothing open uses them, and start its chats from The Watcher's own folder so they load its `CLAUDE.md`. The list of lines is in the notes folder of the 18 Dec session (`old-dev-citations.md`).
 - **Describe the app's files for the code map.** Add the one-line top comment to the app's files and a one-line description to its exported functions (18 spots show "(no description)" in `docs/CODE-MAP.md`), then run `node scripts/code-map.mjs`.
 - **Code map: check which part may use which (B-8).** Not built: a CI check that fails when one part imports from a part the map says it may not. Needs Asa's yes first; the written part of the map has to say who may use whom in a form the script can read.
+- **Fix the skills test on Windows.** `scripts/install-skills.test.mjs` fails on Asa's PC because git checks `skills/*/SKILL.md` out with CRLF line endings and the test expects LF (CI on Linux passes). Done = the test accepts both (or a `.gitattributes` pins LF), so `finish.mjs` runs green on the PC.
+- **Notes-only pull requests and `ship.mjs`.** CI skips notes-only changes (B-9), so GitHub reports no checks and `scripts/ship.mjs` stops without merging (as asked). Needs Asa's decision: merge those by hand, or add an explicit flag that merges a notes-only pull request without checks. Done = the decision logged and the skill says what to do.
 
 | Milestone | What you get | Sessions | State |
 |---|---|---|---|
