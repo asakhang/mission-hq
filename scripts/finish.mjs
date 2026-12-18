@@ -11,7 +11,7 @@ import { fileDescription } from "./code-map.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SOURCE = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py"]);
-const SUMMARY = /^(#\s*(tests|pass|fail|skipped|duration)\b|\s*(Tests?|Test Files|Test Suites)\b.*\d|=+ .*(passed|failed).* =+|\d+ (passing|failing|passed|failed))/i;
+const SUMMARY = /^([#ℹ]\s*(tests|pass|fail|skipped|duration)\b|\s*(Tests?|Test Files|Test Suites)\b.*\d|=+ .*(passed|failed).* =+|\d+ (passing|failing|passed|failed))/i;
 
 // The pass/fail summary of a test run: summary lines on a pass, the last `n` lines of output on a failure.
 export function summarizeTests(code, output, n = 40) {
