@@ -26,6 +26,9 @@ A professional review of the build rules found they cost too many tokens and slo
 | DEV-23 | dropped: the merged pull requests are the changelog |
 | DEV-28 | "Keeping it small" (a test or script, not a rule) |
 
+## 18 Dec 2026, later: how to build lives in Mission HQ only
+Job Search and POV each kept their own development skills and rules (`decide`, `done`, `next`; WORK-10, 13, 14, 16, 18, 19) that overlap the baseline. [Asa, 18 Dec: "development rules should be in mission hq, the project specific rules need to be actually project specific, and i doubt thats about how things should be built efficiently"; on the skills: "these are skills related to development, so should that be on the higher mission hq level?"] So a project's rules and skills hold only what is specific to that project, and a rule about how to build goes in Mission HQ or is dropped. Also [Asa, 18 Dec: "yes"] Job Search logs his exact words only for big decisions (B-3), not every decision. Replaces: the project-keeps-its-own-way-of-building habit; the intro line of `how-we-build.md` now says it.
+
 ## Why this file exists (15 Dec 2026)
 The rules grew inside POV Playbook (`docs/rules/work.md`, WORK-1 to WORK-19) and were true only there. [Asa, 15 Dec: "this POV playbook is just one project. Out of many that I want to do. I think we need to develop and re-overhaul the whole token and context handling thing. With like baseline rules that are always going to be true for no matter what the project ... that will be part of Mission HQ and then Mission HQ gets read every time for projects ... it's gonna be like the Bible of how to develop."] Claude's picks, his yes ("yes write it"): kept in this public repo (no secrets or personal data in it); Claude merges when green unless a project says Asa approves (Mission HQ keeps its own way); set up first on his main PC, with the steps for any other computer.
 
