@@ -4,12 +4,15 @@ One "session" is roughly one focused Claude chat. Housing keeps priority until m
 never risks Kamernet Live.
 
 ## Waiting on Asa
+- **Create HQ's dev database** (decision 22 Dec): a free Supabase project named `mission-hq-dev`, in the account that owns the shared project. The free plan allows 2 active projects, so check there is a slot first. Then tell a chat, which wires it into `app/.env.local` and runs the migrations there. M1's build (not its interview) waits on this.
 - Switch off connectors and plugins no chat used since 15 Dec (Lovable, Google Calendar, BigQuery, computer control, the engineering plugin, the council, finecomb and code-review-harness skills): roughly 15-20k tokens saved on every turn (estimate). Lovable and n8n are only for The Watcher.
 - Switch off bots that comment on pull requests (Setup, step 6).
-- The first real test of the new system: a fresh task chat, assessed from The Watcher's session (Asa's plan, 18 Dec).
+- The first real test of the new system is M1's first spec (decision 22 Dec, first under Next tasks), assessed from The Watcher's session (Asa's plan, 18 Dec).
 
 ## Next tasks
-Each is one small pull request (B-4). The rules cut to 10 (B-1 to B-10) is done; its history is in `docs/how-we-build-history.md`.
+A task is a few lines; a big one becomes a spec that ships as several small pull requests (B-4, B-5). The rules cut to 10 (B-1 to B-10) and the build loop (22 Dec) are in `docs/how-we-build-history.md`.
+
+- **M1 HQ core: first spec (the new loop's first test).** `start-task` interviews Asa into `docs/specs/m1-hq-core.md` from the M1 row below (`hq` tables, `hq-agent` protocol, `hq-tick` manager, Inbox with answer buttons, Feed, Brief, Tell Claude routed by project), cutting it to a first spec if it is too big, and draws 3-4 looks for the Inbox screen for Asa to pick. The build needs HQ's dev database (Waiting on Asa). Done = the spec ships as small pull requests with proof and review, plus a short note here on what the loop cost and what to change in it.
 
 - **Prepare pov-playbook for the B-rules.** In `pov-playbook`: change every DEV-n citation in its `CLAUDE.md`, rules and roadmap to the B-number it became (table in the history file), leave old history entries alone, decide what happens to its own skills or checks that overlap the new skills. Done = no live line cites a DEV number, its CI is green, the chat sizes and skills are mentioned only if the project needs them.
 - **Prepare Job Search for the B-rules.** Same, in `Job Search`: its `CLAUDE.md`, `docs/rules/`, roadmap, `tools/affected.ts` and `tools/pr-check.ts` comments, and its skills `decide`, `done` and `next`, which overlap `log-decision`, `finish-task` and `start-task`.
