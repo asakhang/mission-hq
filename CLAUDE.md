@@ -29,6 +29,9 @@ the original plan is `C:\Users\Santa\Mission\hq\PLAN.md`.
 - Secrets live only in Supabase (Edge Functions > Secrets): `HQ_PASSCODE` (Asa sets it; never ask for it in chat).
 - Shared Supabase project `sldfjyrpopypzbmhvbkq`: HQ uses only schema `hq` and functions named `hq-*`.
   **Do not touch Kamernet Live** (public tables, its functions, its cron jobs, `public.app_config` writes).
+- **Build chats never touch the shared project** (Asa, 22 Dec 2026). They work against HQ's own dev database; production
+  changes go only through reviewed migrations in `supabase/migrations/`, applied after Asa's Approve (B-10). Until the
+  dev database exists, HQ work that needs a database waits.
 - Every AI function gets a `dry_run` mode. Migrations go in `supabase/migrations/` and are reviewed in the PR.
 - Before choosing an AI model, check `C:\Users\Santa\Mission\reference\openrouter-model-links.md`.
 
