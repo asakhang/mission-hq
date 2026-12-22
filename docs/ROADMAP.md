@@ -28,7 +28,7 @@ A task is a few lines; a big one becomes a spec that ships as several small pull
 | **M0 Foundations** | Repo, docs, CI (typecheck, lint, Vitest, Playwright smoke), PWA shell with manifest, icons, passcode lock, offline shell, push test button, on GitHub Pages and installed on the phone | 1–2 | built 22 Oct 2026; waiting for Asa's 3 steps |
 | **M1 HQ core** | `hq` tables, agent protocol (`hq-agent`), manager tick (`hq-tick`, every 15 min), Inbox with answer buttons, Feed, Brief, Tell Claude routed by project. Housing shown read-only | 2–3 | next |
 | **M2 Scenes** | Scene engine (PixiJS + scene spec), first scene: The Watcher's vortex / wizard / apprentices bound to real pipeline numbers | 2–3 | |
-| **M3 NDT room** | Job agent, application pipeline, Gmail replies, cover-letter drafts as approvals | 2 | |
+| **M3 NDT room** | The existing Job Search project (`asakhang/job-search`) becomes HQ's job room; until then it keeps its own repo and chats (Asa, 22 Dec 2026). Job agent, application pipeline, Gmail replies, cover-letter drafts as approvals | 2 | |
 | **M4 GD stream tracker** | Prototype on a recorded stream (reads % / deaths / pauses), then live on 1 streamer with push alerts, then several | 3–4 | |
 | **M5 Watcher room** | Founder KPIs, read-only | 1 | |
 | **M6 Clip bot v1** | PC worker on a current PC game, review queue, YouTube upload on tap | 3 | |
