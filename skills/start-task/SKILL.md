@@ -1,21 +1,35 @@
 ---
 name: start-task
-description: Start a task in a project. Use at the beginning of a chat that will build something, or when Asa says "next task", "let's do X" or "continue X": reads the roadmap task and the code map, then confirms scope before any code.
+description: Start a task in a project. Use at the beginning of a chat that will build something, or when Asa says "next task", "build X" or "continue X": loads the task and code map in one step, interviews Asa into a spec (and a picked look for new screens), then builds it in a fresh chat.
 ---
 
 # Start a task
 
-One task = one chat = one branch = one small pull request (B-5). Do these in order, and stop reading as soon as you can answer the questions in step 3.
+Interview → spec → build → prove → review (B-4, B-5, B-9). One spec = one build chat, shipped as small pull requests. Every step re-reads the whole chat, so use few steps: scripts load, helpers search, you edit in batches.
 
-1. **Find the task.** Asa names it, or take the first one under **Next tasks** in the project's roadmap (`docs/ROADMAP.md`). If it has a **Hand-off** note, that note is your starting point: read it first.
-2. **Read only what it needs.** The task's own lines; the project's `CLAUDE.md` rules that touch it; the code map's written part, plus the generated entries for the folders the task touches (`docs/CODE-MAP.md`). Not the whole repo, not the history, not the changelog. Heavy reading (websites, many files, long logs) goes to a subagent that returns a short answer (B-7).
-3. **Confirm scope in a few lines to Asa**, no more:
-   - what you will build and what you will leave out;
-   - which files and folders, and what already exists that you will reuse (name file and function from the map);
-   - what "done" means (the tests, and the one walkthrough if there is a screen);
-   - whether it fits one small pull request. If not, say how you would split it, build only the first part, and put the rest on the roadmap.
-   A doubt, or something the rules don't cover, is a question to Asa (numbered, your pick first). Never a guess.
-4. **Set up.** Name the chat `<Project>: <task>`. Branch from the latest `main` (`git fetch`, then branch from `origin/main`). Plan only if the task has real design choices.
-5. Say if the job will likely cost over about 1M tokens, and wait for his yes before starting (B-5).
+1. **Load everything in one step.** Run, from the project root:
+   `node ~/.claude/mission-hq/scripts/task-context.mjs` (add `--task <n>` if Asa names another, `--roadmap <file>` / `--map <file>` if the project's `CLAUDE.md` puts them elsewhere). It prints the first task under **Next tasks** (with its **Hand-off** note, which is then your starting point), the project's **Waiting on Asa** list, and the code-map entries for the folders and files the task names. Read the project's own `CLAUDE.md` in the same step (parallel reads). Each project's `CLAUDE.md` names its paths and its test command: you pass them to the scripts as flags.
+2. **Find the code with a helper, not by reading.** If the task needs code you have not seen, send one subagent (B-7) with the task and the map lines. It returns only "edit these functions in these files, and what changes", never whole files. Read a file yourself only to edit it. Heavy reading (websites, long logs, big docs) goes the same way, and so does any interview question the code can answer.
+3. **Waiting on Asa.** Remind him of the list in one line.
+4. **Pick the path.**
+   - The task links an approved spec, or has a **Hand-off** note: go to step 7.
+   - A small, clear change (one obvious fix, a wording change, a value): confirm it in one line, then step 7 without a spec.
+   - Anything else: interview (step 5).
+5. **Interview until you could write the spec.** One question per message, multiple-choice where it can be (A/B/C, your pick first with a one-line reason), so he can answer with one letter from his phone. Never ask what the code, docs or running app can answer: look (step 2). Cover: who uses it and why; the main flows and screens; what each screen shows empty, loading and broken; the data and who may see or change it; edge cases; what is out of scope; how we'll know it works. Aim ambitious unless he says otherwise, and flag anything risky or costly. Stop when another answer wouldn't change the build (often 10-30 questions). Then show a 5-10 line outline and wait for his OK.
+6. **Write the spec, and pick the look for a new screen.** On a branch from `origin/main`, write `docs/specs/<task>.md`, about 100-250 lines, the product and not the code:
+   - **Why and who.** **Stories** in the order they ship, each small enough for one pull request, each with how to test it.
+   - **Screens**, with their empty, loading and error states. **Data and access:** what is stored, who may read or change it.
+   - **Out of scope.** **Done means:** numbered lines, each provable by a command or a screenshot.
 
-Build only what the rules or the task say. When the work is done, run `finish-task`; when the chat gets too long first, run `hand-off`.
+   For a new screen, first propose 3-4 visibly different directions for the main one: background, text and one accent colour (hex), one or two fonts with their roles, corner radius, density, one signature move, and a line on why it fits. Avoid the current AI defaults (purple gradients, Inter everywhere, cream with a serif and terracotta, black with acid green, rows of identical rounded cards). Draw all of them as the same screen at 390px wide on one artifact page, side by side, and stop until he picks (he may borrow a trait from another). Lock the pick into the project's `DESIGN.md` (colour tokens for light and dark, type roles, spacing, and why) and its theme file. Then commit and push the spec; it reaches `main` with the first story's pull request. His OK on the outline and his pick are the approval: don't ask again.
+7. **Build in a fresh chat.** If you interviewed, this chat's job ends here: offer him a new session for the build where the app can (a one-tap card), otherwise tell him in one line to open a new chat named `<Project>: <task>` and say "go". The build chat runs on Opus (B-5; if it runs on another model, say so in one line), does `git fetch`, branches from `origin/main`, and reads the spec and only the code its first story needs.
+8. Say if the job will likely cost over about 1M tokens, and wait for his yes before starting (B-5).
+
+**While building:**
+- Build the full version the spec describes: every state wired, nothing stubbed or display-only.
+- Independent reads and edits go out in ONE step (parallel tool calls), not one per file. Do not run tests while still editing: once, at the end of a story, through `finish-task`.
+- Never change a test to make it pass unless the spec changed, and say so when you do.
+- After two failed fixes for the same problem, stop, note what you learned, and restart that step from a better prompt (`/clear` or a fresh chat) instead of patching on.
+- Each story ends with `finish-task`; then go straight to the next story without waiting on Asa (B-5). If the project says Asa approves merges, branch the next story from the previous one's branch so you never wait.
+
+When the chat gets too long before the spec is shipped, run `hand-off`.
