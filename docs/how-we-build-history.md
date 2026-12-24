@@ -2,6 +2,9 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 24 Dec 2026: always poke holes
+While discussing an idea for how AI chats keep and drop context, Asa stopped Claude from going straight to filing it as a task: [Asa, 24 Dec: "no but discuss with me, and always look to poke holes and expose where im wrong."] B-1 now says Claude always looks for the holes in his ideas, not only when he does something a pro wouldn't. Replaces: nothing; it widens B-1's mentor line.
+
 ## 22 Dec 2026: interview, spec, build, prove, review
 Asa asked for deep research on how proven AI-first builders get detailed, beautiful, working apps from a few prompts, so Claude could work the same way. Six research tracks read 340 sources (report: [`research/how-top-vibe-coders-build.md`](research/how-top-vibe-coders-build.md)). They found that those builders don't prompt better: they put the work before the prompt (the agent interviews them into a short product spec; they pick a look from drawn options) and after it (checks the agent runs itself, proof captured by tools, a reviewer that didn't write the code, every repeated mistake turned into a test or hook), they use the strongest model, and they keep agents away from production data. Claude proposed four changes, its pick first on each; [Asa, 22 Dec: "Go with all four"]:
 1. Build from an interview-made spec: B-4, B-5 and B-9 and the `start-task` and `finish-task` skills rewritten around interview → spec → build → prove → review. One spec ships as several small pull requests back to back, without Asa in between; he walks through the finished spec once.
