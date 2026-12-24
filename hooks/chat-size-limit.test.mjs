@@ -40,8 +40,8 @@ test("levels: none below 250k, soft from 250k, hard from 330k", () => {
   assert.deepEqual([100, 249, 250, 329, 330, 700].map(level), [0, 0, 1, 1, 2, 2]);
 });
 
-test("the hard limit fires before the app summarises the chat by itself (about 368k)", () => {
-  assert.ok(HARD_K < 368);
+test("the hard limit fires before the app usually summarises the chat by itself (from 358k)", () => {
+  assert.ok(HARD_K < 358);
 });
 
 test("silent below the soft limit", () => {

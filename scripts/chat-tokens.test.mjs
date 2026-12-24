@@ -10,8 +10,8 @@ import { describe, findTranscript, helperTranscripts, steps, totals } from "./ch
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "chat-tokens.mjs");
 
-// One assistant line: r = read from cache, w = written to cache, o = output.
-const line = (id, r, w, o) => JSON.stringify({ type: "assistant", message: { id, content: "SECRET TEXT", usage: { input_tokens: 0, cache_read_input_tokens: r, cache_creation_input_tokens: w, output_tokens: o } } });
+// One assistant line of chat `session`: r = read from cache, w = written to cache, o = output.
+const line = (id, r, w, o, session = "s1") => JSON.stringify({ type: "assistant", sessionId: session, message: { id, content: "SECRET TEXT", usage: { input_tokens: 0, cache_read_input_tokens: r, cache_creation_input_tokens: w, output_tokens: o } } });
 
 // A Claude config folder with one project folder for `folder`, holding the given transcripts (oldest first).
 function config(folder, files) {
@@ -31,25 +31,34 @@ function run(args, env) {
 }
 
 test("each message id counts once, with its last usage", () => {
-  const t = totals([steps([line("a", 0, 90_000, 5), line("a", 0, 90_000, 1000), line("b", 90_000, 10_000, 1000)].join("\n"))]);
+  const t = totals([steps([line("a", 0, 90_000, 5), line("a", 0, 90_000, 1000), line("b", 90_000, 10_000, 1000)].join("\n"), "s1").own]);
   assert.deepEqual(t, { steps: 2, processed: 192_000, fresh: 102_000, average: 95_000, largest: 100_000 });
 });
 
 test("user lines, half-written lines and the app's own zero-token messages are not steps", () => {
   const text = [line("a", 100, 0, 1), line("app", 0, 0, 0), '{"type":"user","message":{"usage":{"input_tokens":9}}}', line("b", 1, 1, 1).slice(0, -5)].join("\n");
-  assert.deepEqual([...steps(text).keys()], ["a"]);
+  assert.deepEqual([...steps(text, "s1").own.keys()], ["a"]);
 });
 
 test("no steps gives zeros, not NaN", () => {
-  assert.equal(describe(totals([steps("")])), "0 steps, 0 tokens processed, 0 new, 0 average per step, 0 largest step");
+  assert.equal(describe(totals([steps("", "s1").own])), "0 steps, 0 tokens processed, 0 new, 0 average per step, 0 largest step");
 });
 
 test("an id in both the chat and a helper counts once in the total", () => {
-  assert.equal(totals([steps(line("a", 10, 0, 1)), steps([line("a", 10, 0, 1), line("b", 20, 0, 1)].join("\n"))]).steps, 2);
+  assert.equal(totals([steps(line("a", 10, 0, 1), "s1").own, steps([line("a", 10, 0, 1), line("b", 20, 0, 1)].join("\n"), "s1").own]).steps, 2);
 });
 
-test("numbers are written in K and M", () => {
-  assert.match(describe({ steps: 3, processed: 27_540_000, fresh: 999_600, average: 210_400, largest: 999 }), /^3 steps, 27\.5M tokens processed, 1\.0M new, 210K average per step, 999 largest step$/);
+test("a fork counts its own steps, not the ones copied from its parent, for the chat and its helpers", () => {
+  const c = config(".", { "fork.jsonl": [line("a", 0, 90_000, 1000, "parent"), line("b", 90_000, 5_000, 1000, "fork")].join("\n"), "idle.jsonl": line("a", 0, 90_000, 1000, "parent") });
+  mkdirSync(join(c.dir, "fork", "subagents"), { recursive: true });
+  writeFileSync(join(c.dir, "fork", "subagents", "agent-1.jsonl"), line("h", 0, 40_000, 1000, "parent"));
+  const fork = run([join(c.dir, "fork.jsonl")], { CLAUDE_CONFIG_DIR: c.root });
+  assert.match(fork.stdout, /^transcript: fork\.jsonl\nnot counted: 1 steps copied .*\ntotal: 1 steps, 96K tokens processed, 6K new, /);
+  assert.match(run([join(c.dir, "idle.jsonl")], { CLAUDE_CONFIG_DIR: c.root }).stdout, /\ntotal: 0 steps, 0 tokens processed, 0 new, /);
+});
+
+test("numbers are written in K and M, new tokens always to the nearest K", () => {
+  assert.match(describe({ steps: 3, processed: 27_540_000, fresh: 1_104_400, average: 210_400, largest: 999 }), /^3 steps, 27\.5M tokens processed, 1,104K new, 210K average per step, 999 largest step$/);
 });
 
 test("finds the running chat's own transcript first, else the folder's newest, else nothing", () => {

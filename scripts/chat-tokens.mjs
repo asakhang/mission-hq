@@ -8,6 +8,8 @@
 // - Processed: everything read and written. New: written to cache plus output, so without what was only re-read.
 //   After a long pause the cache is gone and the whole chat is written to it again; that is paid again, so it counts as new.
 // - Step size: what the step carried in, the same number the chat-size hook checks.
+// - Only the chat's own steps count. A fork's transcript starts with a copy of its parent's steps (and its folder with copies of
+//   the parent's helpers), under the parent's session id. A reopened chat keeps its id and its file, so it counts in full.
 // - Helpers (subagents) have their own transcripts next to the chat's. They count too: a lead chat's real work is in them.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -15,9 +17,9 @@ import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arg } from "./cli.mjs";
 
-// The steps in one transcript's text: message id -> { carried, written, output }.
-export function steps(text) {
-  const byId = new Map();
+// The steps in one transcript's text, split into the chat's own and those copied from the chat it was forked from: message id -> { carried, written, output }.
+export function steps(text, sessionId) {
+  const own = new Map(), copied = new Map();
   for (const line of text.split("\n")) {
     if (!line.includes('"usage"')) continue;
     let entry;
@@ -27,9 +29,9 @@ export function steps(text) {
     const written = u.cache_creation_input_tokens || 0;
     const carried = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + written;
     if (carried === 0) continue; // a message the app wrote itself, no model call
-    byId.set(entry.message.id || entry.uuid, { carried, written, output: u.output_tokens || 0 });
+    (entry.sessionId === sessionId ? own : copied).set(entry.message.id || entry.uuid, { carried, written, output: u.output_tokens || 0 });
   }
-  return byId;
+  return { own, copied };
 }
 
 // The totals over one or more step maps; an id that is in two of them counts once.
@@ -45,10 +47,11 @@ export function totals(maps) {
   };
 }
 
-// Totals as one line of text, in K and M.
+// Totals as one line of text, in K and M; new tokens to the nearest K, because stories are compared on them.
 export function describe(t) {
   const n = (x) => (x >= 999_500 ? `${(x / 1e6).toFixed(1)}M` : x >= 1000 ? `${Math.round(x / 1000)}K` : String(Math.round(x)));
-  return `${t.steps} steps, ${n(t.processed)} tokens processed, ${n(t.fresh)} new, ${n(t.average)} average per step, ${n(t.largest)} largest step`;
+  const k = (x) => (x >= 1000 ? `${Math.round(x / 1000).toLocaleString("en-US")}K` : String(x));
+  return `${t.steps} steps, ${n(t.processed)} tokens processed, ${k(t.fresh)} new, ${n(t.average)} average per step, ${n(t.largest)} largest step`;
 }
 
 // The transcript to count: the running chat's own (by session id) if it is there, else the newest one of the folder, else null.
@@ -80,9 +83,11 @@ function main() {
     console.error(given ? "No transcript at that path." : "No transcript found for this folder; give its path.");
     process.exit(1);
   }
-  const chat = steps(readFileSync(transcript, "utf8"));
-  const helpers = helperTranscripts(transcript).map((f) => steps(readFileSync(f, "utf8")));
-  console.log(`transcript: ${basename(transcript)}`);
+  const id = basename(transcript, ".jsonl"); // Claude Code names a transcript after its session id
+  const { own: chat, copied } = steps(readFileSync(transcript, "utf8"), id);
+  const helpers = helperTranscripts(transcript).map((f) => steps(readFileSync(f, "utf8"), id).own).filter((m) => m.size);
+  console.log(`transcript: ${id}.jsonl`);
+  if (copied.size) console.log(`not counted: ${copied.size} steps copied from the chat this one was forked from`);
   if (helpers.length) {
     console.log(`chat: ${describe(totals([chat]))}`);
     console.log(`helpers (${helpers.length}): ${describe(totals(helpers))}`);

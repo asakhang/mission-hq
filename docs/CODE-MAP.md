@@ -52,9 +52,9 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
 
 #### `scripts/`
 - `scripts/chat-tokens.mjs`: Counts what a chat cost from its Claude Code transcript: steps, tokens processed, new tokens, average and largest step (B-5, B-6).
-  - `steps()`: The steps in one transcript's text: message id -> { carried, written, output }.
+  - `steps()`: The steps in one transcript's text, split into the chat's own and those copied from the chat it was forked from: message id -> { carried, written, output }.
   - `totals()`: The totals over one or more step maps; an id that is in two of them counts once.
-  - `describe()`: Totals as one line of text, in K and M.
+  - `describe()`: Totals as one line of text, in K and M; new tokens to the nearest K, because stories are compared on them.
   - `findTranscript()`: The transcript to count: the running chat's own (by session id) if it is there, else the newest one of the folder, else null.
   - `helperTranscripts()`: The transcripts of the helpers a chat started.
 - `scripts/cli.mjs`: Small helpers shared by the build-chat scripts (task-context, finish, chat-tokens, ship): read flags, run a command, cut text short.

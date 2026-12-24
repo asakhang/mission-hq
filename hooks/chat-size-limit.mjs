@@ -3,9 +3,11 @@
 // Hard limit: a backstop above it, for a chat that ignored the soft one.
 //
 // Why these numbers (K = thousand tokens the chat re-reads on every step; measured 24 Dec 2026 on one project's build):
-// - The app summarises a chat by itself at about 368K. The hand-off must be finished before that, or the note is written from
-//   a summary. The old soft limit of 350K came one minute before it, and a hard limit above 368K can never fire.
-// - Soft 250K: about 120K of room to finish the step, test, commit and write the note. A fresh chat starts at about 90K
+// - The app summarises a chat by itself, and the hand-off must be finished before that, or the note is written from a summary.
+//   In that build it came four times at 358K to 374K (once a minute after the old soft limit of 350K) and once at 220K, reason
+//   unknown; these limits do not catch such an early one. The app's own figure is 92% of a 400K window (368K). It is not fixed
+//   (585K to 837K in early December), so check it again when the app changes.
+// - Soft 250K: about 110K of room to finish the step, test, commit and write the note. A fresh chat starts at about 90K
 //   (tools, rules, a short note), so that is still about 160K of real work.
 // - Hard 330K: the last point where a commit and a hand-off still fit.
 // - Lower is also cheaper: 98% of all tokens processed were chats re-reading themselves, about 210K on an average step.

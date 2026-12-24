@@ -6,17 +6,17 @@ Asa's words, dates and where each rule came from. The current rules are B-1 to B
 Asa asked for a check-up of build speed, token use and method, then for the improvements to be made without him. These are Claude's picks from the measurements; he approves them by merging the pull request.
 
 **Measured** on one project's build of 22-24 Dec:
-- 275M tokens processed, 98% of them chats re-reading themselves. An average step carried about 210K, the same as the week before.
-- The app summarises a chat by itself at about 368K. A hand-off at 350K came one minute before that, and a 700K limit could never fire.
+- 275M tokens processed (helpers not included), 98% of them chats re-reading themselves. An average step carried about 210K, the same as the week before.
+- The app summarised a chat by itself five times: four times at 358K to 374K, once at 220K (reason unknown). Early December it was 585K to 837K, so it is not a fixed point. A hand-off at 350K came one minute before one of them, and a 700K limit could never fire.
 - A spec of five stories did not fit one chat, and three times a chat was not allowed to start the next one.
 - A redesign was needed because the picked drawing used made-up data.
 - A rule that existed only as text was not followed by the program.
-- "Over 1M tokens, ask first" matched every build chat (9M to 42M processed), so it said nothing.
+- "Over 1M tokens, ask first" matched all 12 larger chats (9.9M to 44.0M processed, 222K to 1,058K new; a fork's copied steps not counted), so it didn't tell a big job from a normal one.
 
 **Changed:**
 1. B-5, on trial: the build chat is a small lead; each story goes to a fresh builder subagent, then to a separate reviewer. Judged on tokens per story: `scripts/chat-tokens.mjs` prints them (helpers included) and the line goes in each pull request. Replaces: one chat builds every story itself.
-2. B-5: the 1M warning counts new tokens (written to cache plus output). Replaces: all tokens.
-3. B-6: soft limit 250K and hard 330K. Replaces: 350K and 550K, which Asa had raised on 18 Dec from 200K and 350K because he found those too low. His point then, that the limit should be real work and not re-reading, is what the fresh builders are for.
+2. B-5: an estimate names both numbers, new tokens (written to cache plus output) and processed ones (re-reads included); Asa is asked first over 1M new or over 20M processed. **This loosens a rule made after he complained about a build's cost** (DEV-8, 18 Dec, "every build chat is shown and costed first", below), where estimates counted all tokens, re-reads included, and the line was 1M. Of the 12 chats above, that rule stops all 12 and this one 7. Replaces: that line.
+3. B-6: soft limit 250K and hard 330K; they do not catch a summary as early as 220K. Replaces: 350K and 550K, which Asa had raised on 18 Dec from 200K and 350K because he found those too low. His point then, that the limit should be real work and not re-reading, is what the fresh builders are for.
 4. B-4: a drawn screen uses the project's real data, copied locally, never published if private.
 5. "Keeping it small": a rule that stops something risky is enforced in code before the feature ships.
 
