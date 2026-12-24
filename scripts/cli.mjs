@@ -1,4 +1,4 @@
-// Small helpers shared by the build-chat scripts (task-context, finish, ship): read flags, run a command, cut text short.
+// Small helpers shared by the build-chat scripts (task-context, finish, chat-tokens, ship): read flags, run a command, cut text short.
 import { spawnSync } from "node:child_process";
 
 // The value after `--name` in argv, or the fallback; a flag with no value after it gives the fallback.

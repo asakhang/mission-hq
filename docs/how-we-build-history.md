@@ -2,6 +2,24 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 24 Dec 2026: a small lead with fresh builders (trial), lower size limits
+Asa asked for a check-up of build speed, token use and method, then for the improvements to be made without him. These are Claude's picks from the measurements; he approves them by merging the pull request.
+
+**Measured** on one project's build of 22-24 Dec:
+- 275M tokens processed, 98% of them chats re-reading themselves. An average step carried about 210K, the same as the week before.
+- The app summarises a chat by itself at about 368K. A hand-off at 350K came one minute before that, and a 700K limit could never fire.
+- A spec of five stories did not fit one chat, and three times a chat was not allowed to start the next one.
+- A redesign was needed because the picked drawing used made-up data.
+- A rule that existed only as text was not followed by the program.
+- "Over 1M tokens, ask first" matched every build chat (9M to 42M processed), so it said nothing.
+
+**Changed:**
+1. B-5, on trial: the build chat is a small lead; each story goes to a fresh builder subagent, then to a separate reviewer. Judged on tokens per story: `scripts/chat-tokens.mjs` prints them (helpers included) and the line goes in each pull request. Replaces: one chat builds every story itself.
+2. B-5: the 1M warning counts new tokens (written to cache plus output). Replaces: all tokens.
+3. B-6: soft limit 250K and hard 330K. Replaces: 350K and 550K, which Asa had raised on 18 Dec from 200K and 350K because he found those too low. His point then, that the limit should be real work and not re-reading, is what the fresh builders are for.
+4. B-4: a drawn screen uses the project's real data, copied locally, never published if private.
+5. "Keeping it small": a rule that stops something risky is enforced in code before the feature ships.
+
 ## 22 Dec 2026: interview, spec, build, prove, review
 Asa asked for deep research on how proven AI-first builders get detailed, beautiful, working apps from a few prompts, so Claude could work the same way. Six research tracks read 340 sources (report: [`research/how-top-vibe-coders-build.md`](research/how-top-vibe-coders-build.md)). They found that those builders don't prompt better: they put the work before the prompt (the agent interviews them into a short product spec; they pick a look from drawn options) and after it (checks the agent runs itself, proof captured by tools, a reviewer that didn't write the code, every repeated mistake turned into a test or hook), they use the strongest model, and they keep agents away from production data. Claude proposed four changes, its pick first on each; [Asa, 22 Dec: "Go with all four"]:
 1. Build from an interview-made spec: B-4, B-5 and B-9 and the `start-task` and `finish-task` skills rewritten around interview → spec → build → prove → review. One spec ships as several small pull requests back to back, without Asa in between; he walks through the finished spec once.

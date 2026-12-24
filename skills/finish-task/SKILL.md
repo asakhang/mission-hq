@@ -5,7 +5,7 @@ description: Finish a story of a spec, or a small change. Use when its code is w
 
 # Finish a task
 
-Cheapest check that answers the question, each thing once (B-9). Scripts do the mechanical parts in one step each; proof is captured by tools; the review is done by a helper that didn't write the code.
+Cheapest check that answers the question, each thing once (B-9). Scripts do the mechanical parts in one step each; proof is captured by tools; the review is done by a helper that didn't write the code. In a spec build, the builder subagent does steps 1, 2 and 4 and commits; the lead chat does steps 3 and 5 (B-5).
 
 1. **One command for the checks.** Run, from the project root, with the paths and test command from the project's `CLAUDE.md`:
    `node ~/.claude/mission-hq/scripts/finish.mjs --test "<test command>" [--map <file>]`
@@ -17,11 +17,11 @@ Cheapest check that answers the question, each thing once (B-9). Scripts do the 
    - **duplicate code:** anything that already exists in the code map, the glossary, an installed library or the platform;
    - **boundary breaks:** one part using another that the code map's written part says it may not; code in the wrong folder;
    - **stale comments:** comments that don't match the code, comments saying *what* instead of *why*, an exported function without its one-line description;
-   - if sign-in, data access rules, payments, sending or secrets changed: a security pass (who can read or change each row, keys only on the server, nothing destructive or outward without Approve).
+   - if sign-in, data access rules, payments, sending or secrets changed: a security pass (who can read or change each row, keys only on the server, nothing destructive or outward without Approve). A rule that stops something risky (sending, paying, applying) must be enforced in code with a test, not only written in a prompt or a doc.
 
-   Correctness, not taste: don't act on style notes. Fix what it finds, add a written code-map entry for any new top-level folder, and run `finish.mjs` once more if you changed anything.
+   Correctness, not taste: don't act on style notes. Fix what it finds (in a spec build the builder does), add a written code-map entry for any new top-level folder, and run `finish.mjs` once more if you changed anything.
 4. **Roadmap and lessons.** On the same branch: add follow-ups and any bug you found but did not fix as new tasks (a few lines each: what, which files, done means), and update **Waiting on Asa**. A mistake that happened twice becomes a test, a lint rule, a hook or a skill line, not a new rule. A decision Asa made along the way goes through `log-decision`. **Last story of the spec:** remove the task from **Next tasks**, move lasting facts from the spec into the rules or `docs/decisions/`, and delete the spec file.
-5. **Ship in one command.** Commit. If `main` moved while you worked, merge it into your branch (never rebase or force-push) and run `finish.mjs` again. Write the pull request text to a file: plain English, what changed, why, the proof (command outputs, and what each screenshot showed), and **what was not checked**. Then:
+5. **Ship in one command.** Commit. If `main` moved while you worked, merge it into your branch (never rebase or force-push) and run `finish.mjs` again. Run `node ~/.claude/mission-hq/scripts/chat-tokens.mjs` and put its `total` line in the pull request; it counts the chat and its helpers so far, so a story's cost is the difference with the previous story's line. Write the pull request text to a file: plain English, what changed, why, the proof (command outputs, and what each screenshot showed), and **what was not checked**. Then:
    `node ~/.claude/mission-hq/scripts/ship.mjs --title "<title>" --body-file <file>`
    It pushes, opens the pull request, waits for checks once, and merges only if every check is green (B-5, unless the project says Asa approves merges: then add `--no-merge`). If it stops (no checks reported, or a check failed), it prints why and does not merge: fix it, or tell Asa. Server steps (migrations, deploys), payments and sign-ups wait for his Approve (B-10).
 
