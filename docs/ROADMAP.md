@@ -9,7 +9,14 @@ never risks Kamernet Live.
 - Switch off bots that comment on pull requests (Setup, step 6).
 - The first real test of the new system is M1's first spec (decision 22 Dec, first under Next tasks), assessed from The Watcher's session (Asa's plan, 18 Dec).
 
-## Next tasks
+## Next tasks
+
+**Build check-up (Asa, 24 Dec: "do everything"). Hand-off (24 Dec, 13:15).** The check-up chat hit its size limit: it held both the review and the steering, which was too much for one chat.
+- **Done:** chat limits set to 250K/330K on his PC; both project folders brought up to `main`; the check-up report is a private page he has.
+- **Running:** two lead chats, "Job Search: Start refuses, fixes, stories 4 and 5" and "Playbook: checks, sell-ready fixes and Reads". Each has its own list and reports at the end. The playbook lead leaves app changes as open pull requests: GitHub billing stops CI and `main` is the live site.
+- **Next:** (1) act on the fresh review of PR #30 (the new build method), then Asa approves or not; it lowers limits he raised on 18 Dec. (2) When both leads finish, compare tokens per story (`scripts/chat-tokens.mjs`, in PR #30) with 9M to 42M processed per earlier build chat, and say whether lead-and-builders stays. (3) Give Asa one summary: what merged, what waits for him.
+- **Not checked:** neither lead's results yet.
+
 A task is a few lines; a big one becomes a spec that ships as several small pull requests (B-4, B-5). The rules cut to 10 (B-1 to B-10) and the build loop (22 Dec) are in `docs/how-we-build-history.md`.
 
 - **M1 HQ core: first spec (the new loop's first test).** `start-task` interviews Asa into `docs/specs/m1-hq-core.md` from the M1 row below (`hq` tables, `hq-agent` protocol, `hq-tick` manager, Inbox with answer buttons, Feed, Brief, Tell Claude routed by project), cutting it to a first spec if it is too big, and draws 3-4 looks for the Inbox screen for Asa to pick. The build needs HQ's dev database (Waiting on Asa). Done = the spec ships as small pull requests with proof and review, plus a short note here on what the loop cost and what to change in it.
