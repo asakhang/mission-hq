@@ -6,7 +6,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { carryK, level } from "./chat-size-limit.mjs";
+
+// This computer may have its own limits set; the tests are about the defaults, here and in the hook they start.
+delete process.env.CHAT_SOFT_LIMIT_K;
+delete process.env.CHAT_HARD_LIMIT_K;
+const { carryK, level, HARD_K } = await import("./chat-size-limit.mjs");
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "chat-size-limit.mjs");
 const dir = mkdtempSync(join(tmpdir(), "size-limit-test-"));
@@ -32,25 +36,29 @@ test("reads the last turn's size from the transcript", () => {
   assert.equal(carryK(join(dir, "missing.jsonl")), 0);
 });
 
-test("levels: none below 350k, soft from 350k, hard from 550k", () => {
-  assert.deepEqual([100, 349, 350, 549, 550, 700].map(level), [0, 0, 1, 1, 2, 2]);
+test("levels: none below 250k, soft from 250k, hard from 330k", () => {
+  assert.deepEqual([100, 249, 250, 329, 330, 700].map(level), [0, 0, 1, 1, 2, 2]);
+});
+
+test("the hard limit fires before the app usually summarises the chat by itself (from 358k)", () => {
+  assert.ok(HARD_K < 358);
 });
 
 test("silent below the soft limit", () => {
-  assert.equal(run(transcript("b.jsonl", 300), "s-small"), "");
+  assert.equal(run(transcript("b.jsonl", 240), "s-small"), "");
 });
 
 test("soft limit says finish the step, test, commit, hand off, and speaks once", () => {
-  const first = run(transcript("c.jsonl", 360), "s-soft");
+  const first = run(transcript("c.jsonl", 260), "s-soft");
   assert.match(first, /PostToolUse/);
   assert.match(first, /hand-off skill/);
   assert.match(first, /Finish the step/);
-  assert.equal(run(transcript("c.jsonl", 380), "s-soft"), "");
+  assert.equal(run(transcript("c.jsonl", 300), "s-soft"), "");
 });
 
 test("hard limit speaks after the soft one, once, and shows the user a message", () => {
-  run(transcript("d.jsonl", 360), "s-hard");
-  const hard = run(transcript("d.jsonl", 560), "s-hard");
+  run(transcript("d.jsonl", 260), "s-hard");
+  const hard = run(transcript("d.jsonl", 340), "s-hard");
   assert.match(hard, /HARD LIMIT/);
   assert.match(hard, /systemMessage/);
   assert.equal(run(transcript("d.jsonl", 400), "s-hard"), "");
@@ -61,7 +69,7 @@ test("a chat that jumps straight past both limits gets only the hard message", (
 });
 
 test("another chat has its own count", () => {
-  assert.match(run(transcript("f.jsonl", 360), "s-other"), /hand-off skill/);
+  assert.match(run(transcript("f.jsonl", 260), "s-other"), /hand-off skill/);
 });
 
 test("a helper's tool calls and other events stay silent", () => {

@@ -8,7 +8,7 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
 - `supabase/`: the backend in the shared Supabase project: schema `hq` migrations and edge functions named `hq-*`. May not touch Kamernet Live. The app calls it; it never calls the app. New function: `supabase/functions/hq-<name>/`; new table: a migration in `supabase/migrations/`.
 - `workers/`: jobs that run on Asa's PC (one folder each), outside the app and the backend. A worker may talk to the backend; nothing imports from a worker.
 - `hooks/`: Claude Code hooks, run by the machine on every computer from the `~/.claude/mission-hq` clone. Own tests next to each hook.
-- `scripts/`: small command-line tools for any project, run from the `~/.claude/mission-hq` clone with the project root as the working folder: the code map builder, and the build-chat tools `task-context` (load the task), `finish` (checks at the end) and `ship` (pull request and merge); `cli.mjs` holds what they share. No dependencies; each has its own test.
+- `scripts/`: small command-line tools for any project, run from the `~/.claude/mission-hq` clone with the project root as the working folder: the code map builder, and the build-chat tools `task-context` (load the task), `finish` (checks at the end), `chat-tokens` (what the chat cost) and `ship` (pull request and merge); `cli.mjs` holds what they share. No dependencies; each has its own test.
 - `skills/`: Claude Code skills (`<name>/SKILL.md`), linked into `~/.claude/skills` by `node scripts/install-skills.mjs`. A new skill only once a job has come up three times.
 - `docs/`: rules, roadmap, decisions, design, this map. Notes only; nothing imports from here.
 
@@ -51,7 +51,13 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
   - `level()`: Which limit the size has reached: 0 none, 1 soft, 2 hard.
 
 #### `scripts/`
-- `scripts/cli.mjs`: Small helpers shared by the build-chat scripts (task-context, finish, ship): read flags, run a command, cut text short.
+- `scripts/chat-tokens.mjs`: Counts what a chat cost from its Claude Code transcript: steps, tokens processed, new tokens, average and largest step (B-5, B-6).
+  - `steps()`: The steps in one transcript's text, split into the chat's own and those copied from the chat it was forked from: message id -> { carried, written, output }.
+  - `totals()`: The totals over one or more step maps; an id that is in two of them counts once.
+  - `describe()`: Totals as one line of text, in K and M; new tokens to the nearest K, because stories are compared on them.
+  - `findTranscript()`: The transcript to count: the running chat's own (by session id) if it is there, else the newest one of the folder, else null.
+  - `helperTranscripts()`: The transcripts of the helpers a chat started.
+- `scripts/cli.mjs`: Small helpers shared by the build-chat scripts (task-context, finish, chat-tokens, ship): read flags, run a command, cut text short.
   - `arg()`: The value after `--name` in argv, or the fallback; a flag with no value after it gives the fallback.
   - `flag()`: True when the bare flag (`--name`) is present.
   - `run()`: Runs a program (no shell) or, with `shell: true`, a command line; returns { code, out } with stdout and stderr together.

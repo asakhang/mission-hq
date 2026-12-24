@@ -1,14 +1,17 @@
 // Hook for PostToolUse (B-6): after every tool call, reads the chat's real size and tells it when to stop.
 // Soft limit: finish the current step, get tests passing, commit, run the hand-off skill.
-// Hard limit: a backstop well above it, for a chat that ignored the soft one.
+// Hard limit: a backstop above it, for a chat that ignored the soft one.
 //
-// Why these numbers (K = thousand tokens the chat re-reads on every turn):
-// - A fresh chat starts at about 90K (tools, rules, a short note). Everything above that is work it carries.
-// - Soft 350K: about 260K of real work, which is a lot: a small task never gets here. Every turn re-reads the whole chat,
-//   so at 350K a turn re-reads about 4x what a fresh chat's turn does. The 18 Dec 2026 review found build chats that ran on
-//   to 600K+ spent over half their tokens after the point they should have stopped.
-// - Hard 550K: room to finish a step that was mid-flight at the soft limit, not enough to keep building.
-// The real control is a small task with a clear plan (B-5); these limits only catch the task that was too big.
+// Why these numbers (K = thousand tokens the chat re-reads on every step; measured 24 Dec 2026 on one project's build):
+// - The app summarises a chat by itself, and the hand-off must be finished before that, or the note is written from a summary.
+//   In that build it came four times at 358K to 374K (once a minute after the old soft limit of 350K) and once at 220K, reason
+//   unknown; these limits do not catch such an early one. The app's own figure is 92% of a 400K window (368K). It is not fixed
+//   (585K to 837K in early December), so check it again when the app changes.
+// - Soft 250K: about 110K of room to finish the step, test, commit and write the note. A fresh chat starts at about 90K
+//   (tools, rules, a short note), so that is still about 160K of real work.
+// - Hard 330K: the last point where a commit and a hand-off still fit.
+// - Lower is also cheaper: 98% of all tokens processed were chats re-reading themselves, about 210K on an average step.
+// The real control is a small story in a fresh builder (B-5); these limits only catch the task that was too big.
 // Both can be tuned with the CHAT_SOFT_LIMIT_K and CHAT_HARD_LIMIT_K environment variables.
 // Each limit speaks once per chat (a state file in the temp folder), so it never nags and costs no tokens in between.
 import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from "node:fs";
@@ -16,8 +19,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SOFT_K = Number(process.env.CHAT_SOFT_LIMIT_K) || 350;
-export const HARD_K = Number(process.env.CHAT_HARD_LIMIT_K) || 550;
+export const SOFT_K = Number(process.env.CHAT_SOFT_LIMIT_K) || 250;
+export const HARD_K = Number(process.env.CHAT_HARD_LIMIT_K) || 330;
 
 // What the soft limit tells the chat (k = its size).
 export const SOFT_TEXT = (k) =>
