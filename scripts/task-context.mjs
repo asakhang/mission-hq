@@ -1,7 +1,7 @@
 // Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", what he asked for and can't use yet, and the code-map entries for what the task names.
 //
 // Usage (run from the project's root, or give --root):
-//   node ~/.claude/mission-hq/scripts/task-context.mjs [--roadmap docs/ROADMAP.md] [--map docs/CODE-MAP.md] [--task 1] [--max-chars 6000]
+//   node ~/.claude/mission-hq/scripts/task-context.mjs [--roadmap docs/ROADMAP.md] [--map docs/CODE-MAP.md] [--task 1] [--max-chars 7500]
 // Only what Asa asked for and can't use yet, oldest first (for the start of a day or a turn): add --open. Read the roadmap from git instead of this folder: --ref origin/main
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -103,7 +103,7 @@ export function mapEntriesFor(taskText, mapText, maxGenerated = 40) {
 }
 
 // The whole report as text; `opts` holds the file contents and the task number.
-export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 6000 }) {
+export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 7500 }) {
   const out = [];
   const next = section(roadmap, "Next tasks");
   const tasks = next ? parseTasks(next) : [];
@@ -133,8 +133,9 @@ function main() {
   const roadmapPath = join(root, roadmapFile);
   const mapPath = join(root, arg(argv, "--map", "docs/CODE-MAP.md"));
   const ref = arg(argv, "--ref", null);
-  const fromGit = ref && run("git", ["show", `${ref}:./${roadmapFile}`], { cwd: root });
-  if (fromGit && fromGit.code) { console.error(`Can't read ${roadmapFile} at ${ref}: ${fromGit.out.trim()}`); process.exit(1); }
+  if (flag(argv, "--ref") && !ref) { console.error("--ref needs a branch or commit, like: --ref origin/main"); process.exit(1); }
+  const fromGit = ref && run("git", ["show", `${ref}:./${roadmapFile.replace(/\\/g, "/")}`], { cwd: root });
+  if (fromGit && fromGit.code) { console.error(`Can't read ${roadmapFile} at ${ref} (git wants the exact capitals): ${fromGit.out.trim()}`); process.exit(1); }
   if (!ref && !existsSync(roadmapPath)) { console.error(`Roadmap not found: ${roadmapPath}. Pass --roadmap <file> (the project's CLAUDE.md says where it is).`); process.exit(1); }
   const roadmap = fromGit ? fromGit.out : readFileSync(roadmapPath, "utf8");
   if (flag(argv, "--open")) return console.log(wishesText(roadmap));
@@ -143,7 +144,7 @@ function main() {
     roadmap,
     map,
     taskNumber: Number(arg(argv, "--task", "1")) || 1,
-    maxChars: Number(arg(argv, "--max-chars", "6000")) || 6000,
+    maxChars: Number(arg(argv, "--max-chars", "7500")) || 7500,
   }));
 }
 

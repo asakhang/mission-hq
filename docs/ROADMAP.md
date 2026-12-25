@@ -25,7 +25,9 @@ A task is a few lines; a big one becomes a spec that ships as several small pull
 
 ## Asked for, not usable yet
 One line per thing Asa asked for, with the day he asked; it leaves when he can use it (B-4).
-- 2026-12-22: HQ core (Inbox, Feed, Brief, Tell Claude). State: not started, first under Next tasks.
+- 2026-10-22: HQ installed on the phone with a test push. State: built, waiting for Asa's steps in the M0 checklist (the day is when it was built).
+- 2026-12-01: Instagram saves sorted into collections. State: half done, see the side project below.
+- 2026-12-22: HQ core (Inbox, Feed, Brief, Tell Claude). State: not started; its build waits for the dev database (Waiting on Asa).
 - 2026-12-22: The Watcher rebuilt with the new loop. State: not started.
 
 ## Milestones

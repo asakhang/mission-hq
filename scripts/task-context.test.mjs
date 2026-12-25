@@ -122,7 +122,9 @@ test("command line --open: only the list, and --ref reads the committed roadmap 
   const committed = open("--ref", "HEAD");
   assert.match(committed.stdout, /\(3, oldest first\)/);
   assert.doesNotMatch(committed.stdout, /## Task/);
+  assert.match(open("--ref", "HEAD", "--roadmap", "docs\\ROADMAP.md").stdout, /\(3, oldest first\)/);
   assert.equal(open("--ref", "nope").status, 1);
+  assert.equal(open("--ref").status, 1);
 });
 
 test("command line: reads the files under --root, fails clearly without a roadmap", () => {
