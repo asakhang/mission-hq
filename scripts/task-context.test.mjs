@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { section, parseTasks, namedPaths, mapEntriesFor, buildReport } from "./task-context.mjs";
+import { section, parseTasks, namedPaths, mapEntriesFor, buildReport, openWishes, wishesText } from "./task-context.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "task-context.mjs");
 
@@ -88,6 +88,43 @@ test("report: task, waiting list, map, and a long report is cut with a note", ()
   assert.match(buildReport({ roadmap: ROADMAP, map: MAP, maxChars: 120 }), /\[cut: \d+ more lines of context\]/);
   assert.match(buildReport({ roadmap: ROADMAP, map: MAP, taskNumber: 9 }), /No task 9/);
   assert.match(buildReport({ roadmap: ROADMAP, map: null }), /map file not found/);
+});
+
+const WISHES = `${ROADMAP}
+## Asked for, not usable yet
+One line per thing.
+- 2026-12-24: newer. State: half done.
+- **2026-12-19: oldest.** State: not started.
+  Waits for a key.
+- no date here
+`;
+
+test("asked for, not usable yet: oldest first, no date on top, a missing section is not an empty one", () => {
+  const w = openWishes(WISHES);
+  assert.deepEqual(w.map((x) => x.split("\n")[0].slice(0, 12)), ["- no date he", "- **2026-12-", "- 2026-12-24"]);
+  assert.match(w[1], /Waits for a key/);
+  assert.equal(openWishes(ROADMAP), null);
+  assert.match(wishesText(ROADMAP), /has no "## Asked for/);
+  assert.match(wishesText("## Asked for, not usable yet\n"), /\(0, oldest first\)\n\(nothing open\)/);
+  assert.match(buildReport({ roadmap: WISHES, map: MAP }), /not usable yet \(3, oldest first\)/);
+});
+
+test("command line --open: only the list, and --ref reads the committed roadmap instead of the folder's", () => {
+  const root = mkdtempSync(join(tmpdir(), "task-context-"));
+  mkdirSync(join(root, "docs"));
+  const file = join(root, "docs/ROADMAP.md");
+  const git = (...a) => assert.equal(spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: root }).status, 0);
+  writeFileSync(file, WISHES);
+  git("init", "-q"); git("add", "."); git("commit", "-qm", "x");
+  writeFileSync(file, ROADMAP);
+  const open = (...a) => spawnSync("node", [script, "--root", root, "--open", ...a], { encoding: "utf8" });
+  assert.match(open().stdout, /has no "## Asked for/);
+  const committed = open("--ref", "HEAD");
+  assert.match(committed.stdout, /\(3, oldest first\)/);
+  assert.doesNotMatch(committed.stdout, /## Task/);
+  assert.match(open("--ref", "HEAD", "--roadmap", "docs\\ROADMAP.md").stdout, /\(3, oldest first\)/);
+  assert.equal(open("--ref", "nope").status, 1);
+  assert.equal(open("--ref").status, 1);
 });
 
 test("command line: reads the files under --root, fails clearly without a roadmap", () => {
