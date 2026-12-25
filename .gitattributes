@@ -1,0 +1,2 @@
+# Notes are always saved with LF line endings, so an edit on Windows never rewrites a whole file.
+*.md text eol=lf
