@@ -2,6 +2,25 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 25 Dec 2026, later: "root it": a go holds, done means usable
+After reading why things he had asked for weren't built, [Asa, 25 Dec: "ok now you noticed things went wrong, root it."] "Root it" is now the word for golden rule 2. What Claude found in one project: 46 of the 74 pull requests merged from 22 to 25 Dec changed only notes; too many chats ran at once and filled up; and reports did not say what he still couldn't use.
+
+**Claude's fixes, not his words; he can still change them:** a go holds for the whole, one build at a time plus at most one light job, and the main chat starts the next build chat (B-5, B-6); done means he can use it, and it was tried as a new user (B-9, `finish-task`); reports open with what he can't use yet (`finish-task`, `hand-off`); a decision travels with the running build (B-3, `log-decision`); the roadmap keeps **Asked for, not usable yet**, which `task-context.mjs` prints oldest first (B-4).
+
+Replaces: B-3 "a rule line on `main` the same day" and `log-decision`'s separate notes-only pull request; the report shape of earlier today (**Still open** became **Can't use yet**, and comes first); `start-task` offering a card for a build he already said yes to.
+
+## 25 Dec 2026: two golden rules
+[Asa, 25 Dec, spoken and transcribed: "if you find that a lot of the reports are not giving you enough information, then that's ... up to you to adapt to those bots. Because I'm not the one going through each one. And make that a rule. Like, if you find that things aren't working, like things aren't going the way you originally expected, and that results in you having to do extra research, like make things easy for you. Set up architecture that is easy for you. And constantly adapt and heal. ... So there's a few golden rules, I guess. Well, two so far. One, if you're not sure, ask. But two, also whatever ... I just said."; a moment later: "or just in general, if there's a problem, fix it. Yeah, and make it try and get ... to the root issue ... Heal."] They stand above the ten B-rules, which stay ten.
+
+**Claude's proposals, not his words; he can still change them:** in rule 1, the list of when to ask, and "otherwise decide and say so"; in rule 2, "small, and preferably a script, test or template", what needs no asking and what does, and that a root fix too big for the task becomes its own task.
+
+First uses of rule 2: `finish-task` and `hand-off` start the last message with a fixed report shape; `start-task` checks what already exists, and whether it works, before Claude tells Asa something must be built or briefs another chat. The cause: a chat told him a part still had to be built just after writing down that it was partly built.
+
+Replaces: B-2 "a doubt goes to Asa, never a guess" (now golden rule 1: only the doubts that matter go to him); "Keeping it small": "A mistake gets a test or a script, not a new rule" (now golden rule 2).
+
+## 24 Dec 2026: always poke holes
+While discussing an idea for how AI chats keep and drop context, Asa stopped Claude from going straight to filing it as a task: [Asa, 24 Dec: "no but discuss with me, and always look to poke holes and expose where im wrong."] B-1 now says Claude always looks for the holes in his ideas, not only when he does something a pro wouldn't. Replaces: nothing; it widens B-1's mentor line.
+
 ## 22 Dec 2026: interview, spec, build, prove, review
 Asa asked for deep research on how proven AI-first builders get detailed, beautiful, working apps from a few prompts, so Claude could work the same way. Six research tracks read 340 sources (report: [`research/how-top-vibe-coders-build.md`](research/how-top-vibe-coders-build.md)). They found that those builders don't prompt better: they put the work before the prompt (the agent interviews them into a short product spec; they pick a look from drawn options) and after it (checks the agent runs itself, proof captured by tools, a reviewer that didn't write the code, every repeated mistake turned into a test or hook), they use the strongest model, and they keep agents away from production data. Claude proposed four changes, its pick first on each; [Asa, 22 Dec: "Go with all four"]:
 1. Build from an interview-made spec: B-4, B-5 and B-9 and the `start-task` and `finish-task` skills rewritten around interview → spec → build → prove → review. One spec ships as several small pull requests back to back, without Asa in between; he walks through the finished spec once.
