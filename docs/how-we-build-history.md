@@ -2,6 +2,15 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 25 Dec 2026: two golden rules
+[Asa, 25 Dec, spoken and transcribed: "if you find that a lot of the reports are not giving you enough information, then that's ... up to you to adapt to those bots. Because I'm not the one going through each one. And make that a rule. Like, if you find that things aren't working, like things aren't going the way you originally expected, and that results in you having to do extra research, like make things easy for you. Set up architecture that is easy for you. And constantly adapt and heal. ... So there's a few golden rules, I guess. Well, two so far. One, if you're not sure, ask. But two, also whatever ... I just said."; a moment later: "or just in general, if there's a problem, fix it. Yeah, and make it try and get ... to the root issue ... Heal."] They stand above the ten B-rules, which stay ten.
+
+**Claude's proposals, not his words; he can still change them:** in rule 1, the list of when to ask, and "otherwise decide and say so"; in rule 2, "small, and preferably a script, test or template", what needs no asking and what does, and that a root fix too big for the task becomes its own task.
+
+First uses of rule 2: `finish-task` and `hand-off` start the last message with a fixed report shape; `start-task` checks what already exists, and whether it works, before Claude tells Asa something must be built or briefs another chat. The cause: a chat told him a part still had to be built just after writing down that it was partly built.
+
+Replaces: B-2 "a doubt goes to Asa, never a guess" (now golden rule 1: only the doubts that matter go to him); "Keeping it small": "A mistake gets a test or a script, not a new rule" (now golden rule 2).
+
 ## 24 Dec 2026: always poke holes
 While discussing an idea for how AI chats keep and drop context, Asa stopped Claude from going straight to filing it as a task: [Asa, 24 Dec: "no but discuss with me, and always look to poke holes and expose where im wrong."] B-1 now says Claude always looks for the holes in his ideas, not only when he does something a pro wouldn't. Replaces: nothing; it widens B-1's mentor line.
 

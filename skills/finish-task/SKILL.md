@@ -25,4 +25,6 @@ Cheapest check that answers the question, each thing once (B-9). Scripts do the 
    `node ~/.claude/mission-hq/scripts/ship.mjs --title "<title>" --body-file <file>`
    It pushes, opens the pull request, waits for checks once, and merges only if every check is green (B-5, unless the project says Asa approves merges: then add `--no-merge`). If it stops (no checks reported, or a check failed), it prints why and does not merge: fix it, or tell Asa. Server steps (migrations, deploys), payments and sign-ups wait for his Approve (B-10).
 
-After a story: one line to Asa (the pull request link and what it proved; send him the screenshots where the app can), then on to the next story. After the last story: the live link for his one walkthrough, what to try, and what wasn't checked (B-1, B-9). If the chat is past its size limit before you get here, run `hand-off` instead and say what is left.
+**Report shape.** The last message of a chat that finishes a piece starts with these, one short line each, "nothing" where there is nothing: **Finished** (with the link) · **Still open** · **Waiting on whom** · **Next** · **Not checked**.
+
+After a story: one line to Asa (the pull request link and what it proved; send him the screenshots where the app can), then on to the next story. After the last story: the report shape, then the live link for his one walkthrough and what to try (B-1, B-9). If the chat is past its size limit before you get here, run `hand-off` instead and say what is left.

@@ -10,6 +10,7 @@ Interview → spec → build → prove → review (B-4, B-5, B-9). One spec = on
 1. **Load everything in one step.** Run, from the project root:
    `node ~/.claude/mission-hq/scripts/task-context.mjs` (add `--task <n>` if Asa names another, `--roadmap <file>` / `--map <file>` if the project's `CLAUDE.md` puts them elsewhere). It prints the first task under **Next tasks** (with its **Hand-off** note, which is then your starting point), the project's **Waiting on Asa** list, and the code-map entries for the folders and files the task names. Read the project's own `CLAUDE.md` in the same step (parallel reads). Each project's `CLAUDE.md` names its paths and its test command: you pass them to the scripts as flags.
 2. **Find the code with a helper, not by reading.** If the task needs code you have not seen, send one subagent (B-7) with the task and the map lines. It returns only "edit these functions in these files, and what changes", never whole files. Read a file yourself only to edit it. Heavy reading (websites, long logs, big docs) goes the same way, and so does any interview question the code can answer.
+   **Before you tell Asa something must be built, or brief another chat:** check the rules, roadmap and code map for what already exists. Name those parts, and say of each whether it works now or what it still waits for (a key, an open pull request).
 3. **Waiting on Asa.** Remind him of the list in one line.
 4. **Pick the path.**
    - The task links an approved spec, or has a **Hand-off** note: go to step 7.
