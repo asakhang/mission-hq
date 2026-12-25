@@ -8,7 +8,7 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
 - `supabase/`: the backend in the shared Supabase project: schema `hq` migrations and edge functions named `hq-*`. May not touch Kamernet Live. The app calls it; it never calls the app. New function: `supabase/functions/hq-<name>/`; new table: a migration in `supabase/migrations/`.
 - `workers/`: jobs that run on Asa's PC (one folder each), outside the app and the backend. A worker may talk to the backend; nothing imports from a worker.
 - `hooks/`: Claude Code hooks, run by the machine on every computer from the `~/.claude/mission-hq` clone. Own tests next to each hook.
-- `scripts/`: small command-line tools for any project, run from the `~/.claude/mission-hq` clone with the project root as the working folder: the code map builder, and the build-chat tools `task-context` (load the task), `finish` (checks at the end) and `ship` (pull request and merge); `cli.mjs` holds what they share. No dependencies; each has its own test.
+- `scripts/`: small command-line tools for any project, run from the `~/.claude/mission-hq` clone with the project root as the working folder: the code map builder, and the build-chat tools `task-context` (load the task), `finish` (checks at the end) and `ship` (pull request and merge); `patrol` looks at a long build run's logs for loops and waste; `cli.mjs` holds what they share. No dependencies; each has its own test.
 - `skills/`: Claude Code skills (`<name>/SKILL.md`), linked into `~/.claude/skills` by `node scripts/install-skills.mjs`. A new skill only once a job has come up three times.
 - `docs/`: rules, roadmap, decisions, design, this map. Notes only; nothing imports from here.
 
@@ -70,6 +70,9 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
   - `filesWithoutTopComment()`: New source files (tests and type stubs left out) whose first lines hold no comment saying what the file is for.
 - `scripts/install-skills.mjs`: Links every skill in this repo's skills/ folder into ~/.claude/skills so Claude Code loads it in every project.
   - `installSkills()`: Links each skill folder under `skillsDir` into `target`; returns what happened per skill.
+- `scripts/patrol.mjs`: A quick look at a long build run from its logs: is any agent stuck, looping or wasteful? Prints numbers and warnings, changes nothing.
+  - `look()`: What one transcript shows, at the time `now` (ms), counting tokens of the last `hours` apart.
+  - `warnings()`: The warnings for one agent that is still running; `helperMoving` is true for a lead whose helper wrote something lately.
 - `scripts/ship.mjs`: Ships a branch in one command: push, open the pull request, wait for checks once, merge only if every check is green.
   - `decide()`: Whether to merge, from the JSON of `gh pr checks --json name,bucket`: only when there is at least one check and all passed or were skipped.
   - `prNumber()`: The pull request number at the end of its URL, or null.
