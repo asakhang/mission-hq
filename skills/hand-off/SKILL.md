@@ -14,6 +14,6 @@ You write this yourself, because you know what happened. Never give it to a help
    - **Surprising:** anything the next chat would otherwise trip over: a wrong assumption, a flaky test, a decision Asa made (log it with `log-decision`), something that works differently than the map says.
    - **Not checked:** what you did not verify.
 3. If the task turned out too big, say so in the note and propose how to split the rest into smaller tasks. A chat that hits the limit means the task was too big (B-6).
-4. **Tell Asa**, in a few lines: the PR link, that the next step is a new chat named `<Project>: <task>` that starts with `start-task` and reads this note, and what wasn't checked.
+4. **Tell Asa**, starting with these, one short line each, "nothing" where there is nothing: **Finished** (with the link) · **Still open** · **Waiting on whom** · **Next** · **Not checked**. Next = a new chat named `<Project>: <task>` that starts with `start-task` and reads this note.
 
 Push the note before ending the turn. A note that only exists in this chat is lost.
