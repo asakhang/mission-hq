@@ -18,6 +18,9 @@ First uses of rule 2: `finish-task` and `hand-off` start the last message with a
 
 Replaces: B-2 "a doubt goes to Asa, never a guess" (now golden rule 1: only the doubts that matter go to him); "Keeping it small": "A mistake gets a test or a script, not a new rule" (now golden rule 2).
 
+## 25 Dec 2026: teach him the terms
+Answering how to go on with The Watcher, Asa was looking for the name of the documents that hold decisions: [Asa, 25 Dec: "i really want you to teach me technical terms for developments or in general so i can learn"]. B-1 now says every chat gives the technical term next to the plain words, a few a message. The "plain English first" and "a few" are Claude's, so messages stay short. Replaces: nothing; it widens B-1's mentor line.
+
 ## 24 Dec 2026: always poke holes
 While discussing an idea for how AI chats keep and drop context, Asa stopped Claude from going straight to filing it as a task: [Asa, 24 Dec: "no but discuss with me, and always look to poke holes and expose where im wrong."] B-1 now says Claude always looks for the holes in his ideas, not only when he does something a pro wouldn't. Replaces: nothing; it widens B-1's mentor line.
 
