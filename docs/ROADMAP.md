@@ -23,6 +23,14 @@ A task is a few lines; a big one becomes a spec that ships as several small pull
 - **Fix the skills test on Windows.** `scripts/install-skills.test.mjs` fails on Asa's PC because git checks `skills/*/SKILL.md` out with CRLF line endings and the test expects LF (CI on Linux passes). Done = the test accepts both (or a `.gitattributes` pins LF), so `finish.mjs` runs green on the PC.
 - **Notes-only pull requests and `ship.mjs`.** CI skips notes-only changes (B-9), so GitHub reports no checks and `scripts/ship.mjs` stops without merging (as asked). Needs Asa's decision: merge those by hand, or add an explicit flag that merges a notes-only pull request without checks. Done = the decision logged and the skill says what to do.
 
+## Asked for, not usable yet
+One line per thing Asa asked for, with the day he asked; it leaves when he can use it (B-4).
+- 2026-10-22: HQ installed on the phone with a test push. State: built, waiting for Asa's steps in the M0 checklist (the day is when it was built).
+- 2026-12-01: Instagram saves sorted into collections. State: half done, see the side project below.
+- 2026-12-22: HQ core (Inbox, Feed, Brief, Tell Claude). State: not started; its build waits for the dev database (Waiting on Asa).
+- 2026-12-22: The Watcher rebuilt with the new loop. State: not started.
+
+## Milestones
 | Milestone | What you get | Sessions | State |
 |---|---|---|---|
 | **M0 Foundations** | Repo, docs, CI (typecheck, lint, Vitest, Playwright smoke), PWA shell with manifest, icons, passcode lock, offline shell, push test button, on GitHub Pages and installed on the phone | 1–2 | built 22 Oct 2026; waiting for Asa's 3 steps |

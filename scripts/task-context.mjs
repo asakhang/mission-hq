@@ -1,12 +1,15 @@
-// Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", and the code-map entries for what the task names.
+// Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", what he asked for and can't use yet, and the code-map entries for what the task names.
 //
 // Usage (run from the project's root, or give --root):
-//   node ~/.claude/mission-hq/scripts/task-context.mjs [--roadmap docs/ROADMAP.md] [--map docs/CODE-MAP.md] [--task 1] [--max-chars 6000]
+//   node ~/.claude/mission-hq/scripts/task-context.mjs [--roadmap docs/ROADMAP.md] [--map docs/CODE-MAP.md] [--task 1] [--max-chars 7500]
+// Only what Asa asked for and can't use yet, oldest first (for the start of a day or a turn): add --open. Read the roadmap from git instead of this folder: --ref origin/main
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { arg, cap } from "./cli.mjs";
+import { arg, cap, flag, run } from "./cli.mjs";
 import { splitMap } from "./code-map.mjs";
+
+const WISHES = "Asked for, not usable yet";
 
 // The lines of one `## Heading` section of a markdown file (up to the next `## `), or null if there is no such heading.
 export function section(md, title) {
@@ -28,6 +31,21 @@ export function parseTasks(sectionLines) {
     else if (l.trim()) cur = null;
   }
   return tasks.map((t) => t.join("\n").trim());
+}
+
+// What Asa asked for and can't use yet, oldest first, lines without a date on top; null when the roadmap has no such section.
+export function openWishes(roadmap) {
+  const lines = section(roadmap, WISHES);
+  if (!lines) return null;
+  const date = (t) => t.match(/^(?:[-*]|\d+\.)\s+\**(\d{4}-\d{2}-\d{2})\b/)?.[1] ?? "";
+  return parseTasks(lines).sort((a, b) => date(a).localeCompare(date(b)));
+}
+
+// That list as text; a missing section is said, so an absent list never looks like an empty one.
+export function wishesText(roadmap) {
+  const wishes = openWishes(roadmap);
+  if (!wishes) return `## ${WISHES}\nThis roadmap has no "## ${WISHES}" section: add it (B-4).`;
+  return `## ${WISHES} (${wishes.length}, oldest first)\n${wishes.join("\n") || "(nothing open)"}`;
 }
 
 // The file and folder names a piece of text mentions: backticked words and anything with a slash in it.
@@ -85,7 +103,7 @@ export function mapEntriesFor(taskText, mapText, maxGenerated = 40) {
 }
 
 // The whole report as text; `opts` holds the file contents and the task number.
-export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 6000 }) {
+export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 7500 }) {
   const out = [];
   const next = section(roadmap, "Next tasks");
   const tasks = next ? parseTasks(next) : [];
@@ -98,6 +116,7 @@ export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 6000 }) {
   const waiting = section(roadmap, "Waiting on Asa");
   const wl = waiting ? waiting.filter((l) => l.trim()).join("\n") : "";
   out.push(`## Waiting on Asa\n${wl ? cap(wl, 1000, "the list") : "(nothing listed)"}`);
+  out.push(cap(wishesText(roadmap), 1500, "the list (see all: --open)"));
   if (map === null) out.push("## Code map\n(map file not found)");
   else if (task) {
     const e = mapEntriesFor(task, map);
@@ -110,15 +129,22 @@ export function buildReport({ roadmap, map, taskNumber = 1, maxChars = 6000 }) {
 function main() {
   const argv = process.argv.slice(2);
   const root = arg(argv, "--root", ".");
-  const roadmapPath = join(root, arg(argv, "--roadmap", "docs/ROADMAP.md"));
+  const roadmapFile = arg(argv, "--roadmap", "docs/ROADMAP.md");
+  const roadmapPath = join(root, roadmapFile);
   const mapPath = join(root, arg(argv, "--map", "docs/CODE-MAP.md"));
-  if (!existsSync(roadmapPath)) { console.error(`Roadmap not found: ${roadmapPath}. Pass --roadmap <file> (the project's CLAUDE.md says where it is).`); process.exit(1); }
+  const ref = arg(argv, "--ref", null);
+  if (flag(argv, "--ref") && !ref) { console.error("--ref needs a branch or commit, like: --ref origin/main"); process.exit(1); }
+  const fromGit = ref && run("git", ["show", `${ref}:./${roadmapFile.replace(/\\/g, "/")}`], { cwd: root });
+  if (fromGit && fromGit.code) { console.error(`Can't read ${roadmapFile} at ${ref} (git wants the exact capitals): ${fromGit.out.trim()}`); process.exit(1); }
+  if (!ref && !existsSync(roadmapPath)) { console.error(`Roadmap not found: ${roadmapPath}. Pass --roadmap <file> (the project's CLAUDE.md says where it is).`); process.exit(1); }
+  const roadmap = fromGit ? fromGit.out : readFileSync(roadmapPath, "utf8");
+  if (flag(argv, "--open")) return console.log(wishesText(roadmap));
   const map = existsSync(mapPath) ? readFileSync(mapPath, "utf8").replace(/\r\n/g, "\n") : null;
   console.log(buildReport({
-    roadmap: readFileSync(roadmapPath, "utf8"),
+    roadmap,
     map,
     taskNumber: Number(arg(argv, "--task", "1")) || 1,
-    maxChars: Number(arg(argv, "--max-chars", "6000")) || 6000,
+    maxChars: Number(arg(argv, "--max-chars", "7500")) || 7500,
   }));
 }
 

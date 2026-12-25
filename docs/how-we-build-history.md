@@ -2,6 +2,13 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 25 Dec 2026, later: "root it": a go holds, done means usable
+After reading why things he had asked for weren't built, [Asa, 25 Dec: "ok now you noticed things went wrong, root it."] "Root it" is now the word for golden rule 2. What Claude found in one project: 46 of the 74 pull requests merged from 22 to 25 Dec changed only notes; too many chats ran at once and filled up; and reports did not say what he still couldn't use.
+
+**Claude's fixes, not his words; he can still change them:** a go holds for the whole, one build at a time plus at most one light job, and the main chat starts the next build chat (B-5, B-6); done means he can use it, and it was tried as a new user (B-9, `finish-task`); reports open with what he can't use yet (`finish-task`, `hand-off`); a decision travels with the running build (B-3, `log-decision`); the roadmap keeps **Asked for, not usable yet**, which `task-context.mjs` prints oldest first (B-4).
+
+Replaces: B-3 "a rule line on `main` the same day" and `log-decision`'s separate notes-only pull request; the report shape of earlier today (**Still open** became **Can't use yet**, and comes first); `start-task` offering a card for a build he already said yes to.
+
 ## 25 Dec 2026: two golden rules
 [Asa, 25 Dec, spoken and transcribed: "if you find that a lot of the reports are not giving you enough information, then that's ... up to you to adapt to those bots. Because I'm not the one going through each one. And make that a rule. Like, if you find that things aren't working, like things aren't going the way you originally expected, and that results in you having to do extra research, like make things easy for you. Set up architecture that is easy for you. And constantly adapt and heal. ... So there's a few golden rules, I guess. Well, two so far. One, if you're not sure, ask. But two, also whatever ... I just said."; a moment later: "or just in general, if there's a problem, fix it. Yeah, and make it try and get ... to the root issue ... Heal."] They stand above the ten B-rules, which stay ten.
 

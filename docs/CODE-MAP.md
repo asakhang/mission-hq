@@ -73,9 +73,11 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
 - `scripts/ship.mjs`: Ships a branch in one command: push, open the pull request, wait for checks once, merge only if every check is green.
   - `decide()`: Whether to merge, from the JSON of `gh pr checks --json name,bucket`: only when there is at least one check and all passed or were skipped.
   - `prNumber()`: The pull request number at the end of its URL, or null.
-- `scripts/task-context.mjs`: Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", and the code-map entries for what the task names.
+- `scripts/task-context.mjs`: Prints what the start-task skill needs in one block: the next roadmap task, "Waiting on Asa", what he asked for and can't use yet, and the code-map entries for what the task names.
   - `section()`: The lines of one `## Heading` section of a markdown file (up to the next `## `), or null if there is no such heading.
   - `parseTasks()`: The tasks in a list: each starts at a top-level `- ` or `1. ` line and runs over its indented lines; a table or heading ends the list.
+  - `openWishes()`: What Asa asked for and can't use yet, oldest first, lines without a date on top; null when the roadmap has no such section.
+  - `wishesText()`: That list as text; a missing section is said, so an absent list never looks like an empty one.
   - `namedPaths()`: The file and folder names a piece of text mentions: backticked words and anything with a slash in it.
   - `writtenEntries()`: The written-part entries of the map, one per `- \`folder/\`: ...` bullet with its continuation lines.
   - `generatedGroups()`: The generated-part groups: one per source file, its line plus the indented exported-function lines under it.
