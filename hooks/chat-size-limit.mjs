@@ -1,4 +1,4 @@
-// Hook for PostToolUse (B-6): after every tool call, reads the chat's real size and tells it when to stop.
+// Hook for PostToolUse (B-6): after every tool call, reads the real size of the chat, or of the helper that made the call, and tells it when to stop.
 // Soft limit: finish the current step, get tests passing, commit, run the hand-off skill.
 // Hard limit: a backstop well above it, for a chat that ignored the soft one.
 //
@@ -9,8 +9,10 @@
 //   to 600K+ spent over half their tokens after the point they should have stopped.
 // - Hard 550K: room to finish a step that was mid-flight at the soft limit, not enough to keep building.
 // The real control is a small task with a clear plan (B-5); these limits only catch the task that was too big.
-// Both can be tuned with the CHAT_SOFT_LIMIT_K and CHAT_HARD_LIMIT_K environment variables.
-// Each limit speaks once per chat (a state file in the temp folder), so it never nags and costs no tokens in between.
+// - A helper gets one limit, 250K. It starts at about 55K, and one piece of work fits: of 110 helpers measured 22-26 Dec 2026, 13 went over.
+//   The largest had 16 tasks in one brief and reached 549K, because helpers were not checked at all.
+// They can be tuned with the CHAT_SOFT_LIMIT_K, CHAT_HARD_LIMIT_K and CHAT_HELPER_LIMIT_K environment variables.
+// Each limit speaks once per chat or helper (a state file in the temp folder), so it never nags and costs no tokens in between.
 import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,6 +20,7 @@ import { fileURLToPath } from "node:url";
 
 export const SOFT_K = Number(process.env.CHAT_SOFT_LIMIT_K) || 350;
 export const HARD_K = Number(process.env.CHAT_HARD_LIMIT_K) || 550;
+export const HELPER_K = Number(process.env.CHAT_HELPER_LIMIT_K) || 250;
 
 // What the soft limit tells the chat (k = its size).
 export const SOFT_TEXT = (k) =>
@@ -27,6 +30,12 @@ export const SOFT_TEXT = (k) =>
 export const HARD_TEXT = (k) =>
   `HARD LIMIT: this chat carries ${k}k tokens a turn (limit ${HARD_K}k). Stop now. Commit and push what you have, run the hand-off skill, ` +
   "and end your turn. Say in the note that the task was too big, so the next one is split smaller.";
+
+// What the limit tells a helper. It has no hand-off to write: its report is the hand-off.
+export const HELPER_TEXT = (k) =>
+  `You are a helper that now carries ${k}k tokens a step (limit ${HELPER_K}k): your task was too big for one helper. Finish only the step you are on. ` +
+  "If you change files: get the tests for what you changed passing, commit, and push if your brief says to. Then end with your report: what is done, and what is left as a list, " +
+  "so the chat that started you gives the rest to a fresh helper, one piece each.";
 
 // The size of the chat's last turn in K tokens, from the usage on the last assistant line (reads only the file's tail).
 export function carryK(path) {
@@ -53,21 +62,27 @@ export function level(k) {
   return k >= HARD_K ? 2 : k >= SOFT_K ? 1 : 0;
 }
 
+// A helper's own transcript: the app keeps it in a folder beside its chat's.
+export function helperPath(chatPath, agentId) {
+  return join(String(chatPath).replace(/\.jsonl$/, ""), "subagents", `agent-${agentId}.jsonl`);
+}
+
 function main() {
   let input = {};
   try { input = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
-  if (input.hook_event_name !== "PostToolUse" || input.agent_id) return; // a helper's tool calls are not the chat's size
-  const k = carryK(input.transcript_path);
-  const now = level(k);
+  if (input.hook_event_name !== "PostToolUse") return;
+  const helper = String(input.agent_id || "").replace(/^agent-/, "").replace(/[^\w-]/g, "");
+  const k = carryK(helper ? helperPath(input.transcript_path, helper) : input.transcript_path);
+  const now = helper ? Number(k >= HELPER_K) : level(k);
   if (now === 0) return;
   const dir = process.env.CHAT_LIMIT_STATE_DIR || tmpdir();
-  const id = String(input.session_id || "unknown").replace(/[^\w-]/g, "");
+  const id = String(input.session_id || "unknown").replace(/[^\w-]/g, "") + (helper && `-${helper}`);
   const file = join(dir, `chat-size-limit-${id}.txt`);
   let last = 0;
   try { last = Number(readFileSync(file, "utf8")) || 0; } catch {}
   if (now <= last) return;
   writeFileSync(file, String(now));
-  const msg = now === 2 ? HARD_TEXT(k) : SOFT_TEXT(k);
+  const msg = helper ? HELPER_TEXT(k) : now === 2 ? HARD_TEXT(k) : SOFT_TEXT(k);
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: msg },
     systemMessage: now === 2 ? msg : undefined,
