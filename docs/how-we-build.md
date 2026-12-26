@@ -23,7 +23,7 @@ Two, above the ten:
 ## Keeping it small
 Three layers, each for what it's best at:
 - **Rules** (this file, read in every chat): what's always true. Stays at 10; adding one means merging or removing one.
-- **Skills** (read only when a job needs them): how to do a job that keeps coming back, the same high quality every time. Start with: start a task (interview, spec, look), finish a task (checks, proof, review, pull request, roadmap), hand off, log a decision. A new skill once a job has come up three times, or when Asa spots a job worth keeping.
+- **Skills** (read only when a job needs them): how to do a job that keeps coming back, the same high quality every time. Start with: start a task (interview, spec, look), finish a task (checks, proof, review, pull request, roadmap), hand off, log a decision. A new skill once a job has come up three times, or when Asa spots a job worth keeping. Before a job, Claude looks which skills fit and says which it uses. A skill keeps getting better: when a decision, a build or a mistake shows it was missing something, that line changes in the same step.
 - **Scripts, hooks and CI** (run by the machine): what must never be skipped. A mistake is healed here (golden rule 2), not with a new rule.
 
 ## Setup on a computer

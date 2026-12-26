@@ -29,7 +29,7 @@ Interview → spec → build → prove → review (B-4, B-5, B-9). One spec = on
 **While building:**
 - Build the full version the spec describes: every state wired, nothing stubbed or display-only.
 - Independent reads and edits go out in ONE step (parallel tool calls), not one per file. Do not run tests while still editing: once, at the end of a story, through `finish-task`.
-- **Work for helpers:** one piece per helper, never a list; the brief names the files it may change. Two at once only when their files don't overlap and neither needs the other's result. Until the piece Asa waits for is usable, start other work beside it only if the plan's 5-hour limit has room for both (`get_usage` in the desktop app). A chat that leads helpers briefs, checks and merges; it lets them read the code.
+- **Work for helpers:** one piece per helper, never a list; the brief names the files it may change. Two at once only when their files don't overlap and neither needs the other's result. Until the piece Asa waits for is usable, the one light job beside it (B-5) starts only if the plan's 5-hour limit has room for both (`get_usage` in the desktop app). A chat that leads helpers briefs, checks and merges; it lets them read the code.
 - Never change a test to make it pass unless the spec changed, and say so when you do.
 - After two failed fixes for the same problem, stop, note what you learned, and restart that step from a better prompt (`/clear` or a fresh chat) instead of patching on.
 - Each story ends with `finish-task`; then go straight to the next story without waiting on Asa (B-5). If the project says Asa approves merges, branch the next story from the previous one's branch so you never wait.

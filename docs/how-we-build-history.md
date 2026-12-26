@@ -18,6 +18,8 @@ First uses of rule 2: `finish-task` and `hand-off` start the last message with a
 
 **26 Dec, rule 2 on how work is split** [Asa, after a list of what went wrong and no fix: "when weve identified a problem, what do we do?"]. One helper got 16 tasks and grew to 549K, because the size check skipped helpers: it now gives a helper one limit, 250K (`hooks/chat-size-limit.mjs`). A side job used the plan limit while the piece he waited for wasn't done: `start-task` now says how work goes to helpers.
 
+**26 Dec, skills that keep improving** [Asa: "the fact that you forgot is a problem. this very conditional statement of if something doesnt work, figure out the root problem, is a key component of what will allow us to have a constantly running agentic system that improves itself over time. you should make a skill for root it, and see what skills you already have access to. we should take the time to pre make some of our own skills depending on what we know we do often, and in the future, when im trying to do something, you should identify what skills at your disposal could be used for this task. and our skills must constantly be improving and adapting based on what gets decided and implemented"]. The lines are under "Keeping it small", Skills. The skills themselves are a task on the roadmap.
+
 Replaces: B-2 "a doubt goes to Asa, never a guess" (now golden rule 1: only the doubts that matter go to him); "Keeping it small": "A mistake gets a test or a script, not a new rule" (now golden rule 2).
 
 ## 25 Dec 2026: teach him the terms
