@@ -2,11 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { carryK, level } from "./chat-size-limit.mjs";
+
+// A PC can set limits of its own; the tests check the ones in the file.
+for (const name of ["CHAT_SOFT_LIMIT_K", "CHAT_HARD_LIMIT_K", "CHAT_HELPER_LIMIT_K"]) delete process.env[name];
+const { carryK, level } = await import("./chat-size-limit.mjs");
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "chat-size-limit.mjs");
 const dir = mkdtempSync(join(tmpdir(), "size-limit-test-"));
@@ -64,7 +67,21 @@ test("another chat has its own count", () => {
   assert.match(run(transcript("f.jsonl", 360), "s-other"), /hand-off skill/);
 });
 
-test("a helper's tool calls and other events stay silent", () => {
+test("a helper is measured by its own transcript, not its chat's, and is told once to report what is left", () => {
+  mkdirSync(join(dir, "lead", "subagents"), { recursive: true });
+  const lead = transcript("lead.jsonl", 100);
+  transcript(join("lead", "subagents", "agent-big.jsonl"), 260);
+  transcript(join("lead", "subagents", "agent-small.jsonl"), 240);
+  const said = run(lead, "s-lead", { agent_id: "big" });
+  assert.match(said, /what is left as a list/);
+  assert.doesNotMatch(said, /hand-off skill/);
+  assert.equal(run(lead, "s-lead", { agent_id: "big" }), "");
+  assert.equal(run(lead, "s-lead", { agent_id: "small" }), "");
+  // The helper's message doesn't use up the chat's own.
+  assert.match(run(transcript("lead.jsonl", 360), "s-lead"), /hand-off skill/);
+});
+
+test("a helper without a transcript of its own, and other events, stay silent", () => {
   assert.equal(run(transcript("g.jsonl", 700), "s-agent", { agent_id: "x" }), "");
   assert.equal(run(transcript("g.jsonl", 700), "s-event", { hook_event_name: "UserPromptSubmit" }), "");
 });

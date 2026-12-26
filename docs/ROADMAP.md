@@ -4,6 +4,7 @@ One "session" is roughly one focused Claude chat. Housing keeps priority until m
 never risks Kamernet Live.
 
 ## Waiting on Asa
+- **Two choices in [pull request 30](https://github.com/asakhang/mission-hq/pull/30)** (since 24 Dec; it was missing from this list): when Claude asks before a big build starts (B-5), and lower size limits for chats, 250K and 330K (B-6; his PC already runs with these, through its settings). It clashes with `main` and has to be brought up to date after his answer.
 - **Create HQ's dev database** (decision 22 Dec): a free project named `mission-hq-dev` in Supabase's `mission-hq-dev` organization; you set its database password. The free slot came from pausing The Watcher's old database. Claude's Supabase connector only sees The Watcher's organization, so give the chat the project's URL and publishable key (not secret), or re-authorize the connector to include the new organization; it then wires it into `app/.env.local` and runs the migrations there. M1's build (not its interview) waits on this.
 - Switch off connectors and plugins no chat used since 15 Dec (Lovable, Google Calendar, BigQuery, computer control, the engineering plugin, the council, finecomb and code-review-harness skills): roughly 15-20k tokens saved on every turn (estimate). Lovable and n8n are only for The Watcher.
 - Switch off bots that comment on pull requests (Setup, step 6).

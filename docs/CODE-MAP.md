@@ -44,11 +44,13 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
 - `app/vite.config.ts`: (no description)
 
 #### `hooks/`
-- `hooks/chat-size-limit.mjs`: Hook for PostToolUse (B-6): after every tool call, reads the chat's real size and tells it when to stop.
+- `hooks/chat-size-limit.mjs`: Hook for PostToolUse (B-6): after every tool call, reads the real size of the chat, or of the helper that made the call, and tells it when to stop.
   - `SOFT_TEXT()`: What the soft limit tells the chat (k = its size).
   - `HARD_TEXT()`: What the hard limit tells the chat, and shows Asa.
+  - `HELPER_TEXT()`: What the limit tells a helper. It has no hand-off to write: its report is the hand-off.
   - `carryK()`: The size of the chat's last turn in K tokens, from the usage on the last assistant line (reads only the file's tail).
   - `level()`: Which limit the size has reached: 0 none, 1 soft, 2 hard.
+  - `helperPath()`: A helper's own transcript: the app keeps it in a folder beside its chat's.
 
 #### `scripts/`
 - `scripts/cli.mjs`: Small helpers shared by the build-chat scripts (task-context, finish, ship): read flags, run a command, cut text short.
