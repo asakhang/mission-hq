@@ -20,6 +20,8 @@ First uses of rule 2: `finish-task` and `hand-off` start the last message with a
 
 **26 Dec, skills that keep improving** [Asa: "the fact that you forgot is a problem. this very conditional statement of if something doesnt work, figure out the root problem, is a key component of what will allow us to have a constantly running agentic system that improves itself over time. you should make a skill for root it, and see what skills you already have access to. we should take the time to pre make some of our own skills depending on what we know we do often, and in the future, when im trying to do something, you should identify what skills at your disposal could be used for this task. and our skills must constantly be improving and adapting based on what gets decided and implemented"]. The lines are under "Keeping it small", Skills. The skills themselves are a task on the roadmap.
 
+**26 Dec, Claude improves how it works by itself** [Asa: "dont even ask me. just build it. im going to let you auto improve, as long as you validate and verify that things are working. poke holes in my thinking though if what i said was wrong"]. In golden rule 2. His rules, spending and safety still need his yes: he didn't say otherwise.
+
 Replaces: B-2 "a doubt goes to Asa, never a guess" (now golden rule 1: only the doubts that matter go to him); "Keeping it small": "A mistake gets a test or a script, not a new rule" (now golden rule 2).
 
 ## 25 Dec 2026: teach him the terms
