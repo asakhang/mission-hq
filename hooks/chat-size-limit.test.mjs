@@ -43,11 +43,12 @@ test("silent below the soft limit", () => {
   assert.equal(run(transcript("b.jsonl", 300), "s-small"), "");
 });
 
-test("soft limit says finish the step, test, commit, hand off, and speaks once", () => {
+test("soft limit lets a chat finish its piece at full quality, names the hand-off, and speaks once", () => {
   const first = run(transcript("c.jsonl", 360), "s-soft");
   assert.match(first, /PostToolUse/);
   assert.match(first, /hand-off skill/);
-  assert.match(first, /Finish the step/);
+  assert.match(first, /finish that piece at full quality/);
+  assert.match(first, /never write less code or test less/);
   assert.equal(run(transcript("c.jsonl", 380), "s-soft"), "");
 });
 

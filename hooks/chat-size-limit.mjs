@@ -1,6 +1,6 @@
 // Hook for PostToolUse (B-6): after every tool call, reads the real size of the chat, or of the helper that made the call, and tells it when to stop.
-// Soft limit: finish the current step, get tests passing, commit, run the hand-off skill.
-// Hard limit: a backstop well above it, for a chat that ignored the soft one.
+// Soft limit: a question, not a stop: a chat whose context still serves the piece it is building finishes that piece (Asa, 26 Dec 2026).
+// Hard limit: no new piece after this one. Neither is ever a reason to write less code or test less.
 //
 // Why these numbers (K = thousand tokens the chat re-reads on every turn):
 // - A fresh chat starts at about 90K (tools, rules, a short note). Everything above that is work it carries.
@@ -24,12 +24,13 @@ export const HELPER_K = Number(process.env.CHAT_HELPER_LIMIT_K) || 250;
 
 // What the soft limit tells the chat (k = its size).
 export const SOFT_TEXT = (k) =>
-  `This chat now carries ${k}k tokens a turn (soft limit ${SOFT_K}k). Finish the step you are on, get the tests for what you changed passing, ` +
-  "commit and push, then run the hand-off skill. Do not start a new step. The next chat picks up from your note.";
+  `This chat now carries ${k}k tokens a turn (soft limit ${SOFT_K}k). Does what it carries still serve the piece you are building? Then finish that piece at full quality: ` +
+  "never write less code or test less because of this limit. Commit and push as you go, and send heavy reading to a helper. " +
+  "If most of it is old or about something else, finish the step you are on and run the hand-off skill. Start no other piece here.";
 // What the hard limit tells the chat, and shows Asa.
 export const HARD_TEXT = (k) =>
-  `HARD LIMIT: this chat carries ${k}k tokens a turn (limit ${HARD_K}k). Stop now. Commit and push what you have, run the hand-off skill, ` +
-  "and end your turn. Say in the note that the task was too big, so the next one is split smaller.";
+  `HARD LIMIT: this chat carries ${k}k tokens a turn (limit ${HARD_K}k). Commit and push now. If the piece you are building is nearly done, finish it at full quality; ` +
+  "otherwise finish the step you are on. Then run the hand-off skill and end your turn. Start nothing new.";
 
 // What the limit tells a helper. It has no hand-off to write: its report is the hand-off.
 export const HELPER_TEXT = (k) =>
