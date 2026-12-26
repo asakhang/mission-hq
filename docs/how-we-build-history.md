@@ -2,6 +2,11 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 26 Dec 2026, later: every lesson is used right away
+A test of the start brief found five gaps; Claude reported them and asked to schedule the fix. [Asa: "but already these things that you learned, what could you do with that?"] The gaps were then fixed in one go. [Asa: "see this shit needs to be the bible. finding opportunities needs to reflexively be like what did i learn now and where could i apply and open a patch/restructure somewhere yknow"] Golden rule 2 now covers every finding, and it is a step in `finish-task` and in Job Search's start brief.
+
+Replaces: rule 2 starting only "when something goes wrong". Takes over the main point of pull request 34 (Claude does the noticing).
+
 ## 26 Dec 2026: the end report judges the context
 Claude proposed measuring success as 25% fewer tokens per pull request. [Asa: "i want the reports we do at the end of a chat or session or feature being built, we look at the context optimization on there. if we find a lot of waste that could have been avoided reaasonably, then thats not a success" and "if there is frequently context it has to go and find itself that wasnt handed to it easily by the delegator agent, thats also a fail"] He then agreed to: a script takes the facts from the log, a fail is fixed at its cause right away, and medium effort by default (B-5, B-9).
 
