@@ -39,4 +39,4 @@ Three layers, each for what it's best at:
 }
 ```
 5. A project that wants the code map check (B-8) runs `node scripts/code-map.mjs --check` in CI; the header of that script has the lines to use it from another project.
-6. One-time: switch off connectors and plugins no project uses; switch off bots that comment on pull requests.
+6. One-time: switch off connectors and plugins no project uses; switch off bots that comment on pull requests; keep "Auto-archive after PR merge or close" off in the app (Settings, Code): it archived a lead chat in the middle of its build (Asa, 26 Dec 2026).
