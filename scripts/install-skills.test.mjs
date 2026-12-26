@@ -1,7 +1,7 @@
 // Run: node --test scripts/install-skills.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +24,7 @@ test("links each skill, is safe to run twice, and never overwrites something els
 });
 
 test("every skill in the repo has a name matching its folder and a one-line description", () => {
-  for (const n of ["start-task", "finish-task", "hand-off", "log-decision"]) {
+  for (const n of readdirSync(repoSkills)) {
     const md = readFileSync(join(repoSkills, n, "SKILL.md"), "utf8");
     assert.match(md, new RegExp(`^---\\nname: ${n}\\ndescription: .{40,300}\\n---\\n`));
   }
