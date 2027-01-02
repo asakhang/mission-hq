@@ -2,6 +2,11 @@
 
 Asa's words, dates and where each rule came from. The current rules are B-1 to B-10 in [`how-we-build.md`](how-we-build.md); the DEV-1 to DEV-30 sections below are the history of the rules they replaced (the old text is in git at commit `8257383`, `docs/how-we-build.md`).
 
+## 2 Jan 2027: plans are discussed on one shared page
+Small changes to a plan kept making Claude write the whole thing again in chat. [Asa: "I don't want either of us to ever be not on the same page. So let's just open that page, and that'll be almost our context"] He first asked for changes in green, then for a way to see what a line said before. Claude showed suggestions in a Claude doc (old words crossed out beside the new, accept or reject); he accepted two and said: [Asa: "Yes, use this"] B-4 and `start-task` say it now.
+
+Replaces: discussing a plan only in chat. The repo stays the truth for everything decided and built (B-2); the page is the plan only until his go.
+
 ## 26 Dec 2026, later: every lesson is used right away
 A test of the start brief found five gaps; Claude reported them and asked to schedule the fix. [Asa: "but already these things that you learned, what could you do with that?"] The gaps were then fixed in one go. [Asa: "see this shit needs to be the bible. finding opportunities needs to reflexively be like what did i learn now and where could i apply and open a patch/restructure somewhere yknow"] Golden rule 2 now covers every finding, and it is a step in `finish-task` and in Job Search's start brief.
 
