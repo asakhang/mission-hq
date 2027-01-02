@@ -51,6 +51,11 @@ Written part (by hand): what each top-level folder owns, who may use it, where n
   - `carryK()`: The size of the chat's last turn in K tokens, from the usage on the last assistant line (reads only the file's tail).
   - `level()`: Which limit the size has reached: 0 none, 1 soft, 2 hard.
   - `helperPath()`: A helper's own transcript: the app keeps it in a folder beside its chat's.
+- `hooks/named-not-rooted.mjs`: Hook for Stop (golden rule 2): when an answer names a mistake or waste of ours and the turn did nothing about it, says so once, so it gets rooted.
+  - `named()`: The sentence in which an answer names a fault of ours, or "" when there is none or it says what happens about it.
+  - `acted()`: True when the turn that just ended changed something, read from the end of the transcript back to Asa's message.
+  - `TEXT()`: What the chat is told.
+  - `turns()`: Every finished turn in one transcript since `since`: when it ended, its closing answer, and its own lines.
 
 #### `scripts/`
 - `scripts/cli.mjs`: Small helpers shared by the build-chat scripts (task-context, finish, ship): read flags, run a command, cut text short.
